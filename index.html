@@ -85,10 +85,10 @@ button{font:inherit;color:inherit}
 <nav class="tabs" role="tablist">
   <div class="in">
     <button class="tab" role="tab" data-tab="ucus" id="t-ucus">Uçuş</button>
-    <button class="tab" role="tab" data-tab="gun" id="t-gun">Gün</button>
     <button class="tab" role="tab" data-tab="jalila" id="t-jalila">Jalila <small id="c-jalila">0/0</small></button>
     <button class="tab" role="tab" data-tab="eray" id="t-eray">Eray <small id="c-eray">0/0</small></button>
     <button class="tab" role="tab" data-tab="hava" id="t-hava">Hava</button>
+    <button class="tab" role="tab" data-tab="gun" id="t-gun">Gün</button>
   </div>
 </nav>
 
@@ -171,19 +171,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
         </div>
         <div class="card ci" style="margin-top:16px">
           <h2><span class="hole"></span>Check-in</h2>
-          <ul><li><button class="chk" id="ciBtn" aria-pressed="false"><span class="box"></span><span><span class="t">Check-in yaptın mı?</span><span class="note" id="ciNote">Genelde kalkıştan 24 saat önce açılır</span></span></button></li></ul>
+          <ul><li><button class="chk" id="ciBtn" aria-pressed="false"><span class="box"></span><span><span class="t">Check-in yaptın mı?</span><span class="note" id="ciNote"></span></span></button></li></ul>
           <div class="btns" id="ciLinks"></div>
         </div>
         <div class="card" style="margin-top:16px">
           <h2><span class="hole"></span>Konaklama (Airbnb)</h2>
           <div id="stayView"></div>
           <form class="add" id="stayForm" hidden><input id="stayIn" maxlength="160" placeholder="Airbnb adresi" aria-label="Airbnb adresi"><button aria-label="Kaydet">✓</button></form>
-          <p class="small">Buluşma noktası. Kapı kodu ve şifre gibi bilgileri buraya yazma, liste linki bilen herkese açık.</p>
         </div>
       </div>
       <div class="card">
         <h2><span class="hole"></span>Havalimanına ulaşım</h2>
-        <p class="small">Adresler sadece girildiği cihazda saklanır.</p>
         <div id="trans"></div>
       </div>
     </div>
@@ -243,7 +241,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     .src{font-size:12px;color:var(--mute);margin-top:-8px}
     </style>
     <div id="wx"><p class="small">Hava durumu yükleniyor…</p></div>
-    <p class="src">Tahmin: Open-Meteo. Uçuş günü kırmızı çerçeveli.</p>
   </section>
 
   <section id="p-eray" role="tabpanel" hidden>
@@ -267,7 +264,7 @@ const fail=()=>say('Değişiklik kaydedilemedi. İnternet bağlantını kontrol 
 let items=[],groups=[],trip=null,loaded=false;
 
 /* ---- Sekmeler ---- */
-const TABS=['ucus','gun','jalila','eray','hava'];
+const TABS=['ucus','jalila','eray','hava','gun'];
 let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'jalila';
 function showTab(t){tab=t;for(const x of TABS){$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)}if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -341,11 +338,11 @@ function renderTrip(){
     v.innerHTML=`<dl class="kv"><dt>Uçuş</dt><dd>${esc(trip.no||'–')} · ${esc(trip.from)} → ${esc(trip.to)}</dd><dt>Kalkış</dt><dd>${dm?esc(day(dm,F()[3])+', '+hm(dm,F()[3]))+' <span class="small">Berlin</span>':'Saat bekleniyor'}</dd><dt>İniş</dt><dd>${am?esc(day(am,T()[3])+', '+hm(am,T()[3]))+' <span class="small">Türkiye</span>':'Saat bekleniyor'}</dd></dl>
     ${dm?`<div class="two"><div><div class="small">Kalkışa</div><div class="big" id="cdDep">–</div></div><div><div class="small">İnişe</div><div class="big" id="cdArr">–</div></div></div>`:''}
     <div class="btns">${trip.no?`<a class="btn" href="https://www.flightradar24.com/data/flights/${encodeURIComponent(trip.no.replace(/\s+/g,'').toLowerCase())}" target="_blank" rel="noopener">Canlı takip (Flightradar)</a>`:''}${dm?'<button class="btn g" id="f_ics">Takvime hatırlatıcı ekle</button>':''}<button class="btn g" id="f_edit">Düzenle</button></div>
-    ${dm?'<p class="small">Takvim 1 gün ve 3 saat önce “Check-in yaptın mı? Her şey hazır mı?” diye hatırlatır.</p>':''}`}
+`}
   $('f_edit').onclick=openForm;const ic=$('f_ics');if(ic)ic.onclick=ics;
   const ci=$('ciBtn');ci.classList.toggle('on',!!trip?.checkin);ci.setAttribute('aria-pressed',!!trip?.checkin);ci.querySelector('.box').innerHTML=TICK;
   const dm=depMs(),pc=/^PC/i.test((trip?.no||'').replace(/\s+/g,''));
-  $('ciNote').textContent=trip?.checkin?'Tamam, check-in yapıldı.':pc?(dm?`Pegasus: 7 gün önce açılır, ${day(dm-36e5,F()[3])} ${hm(dm-36e5,F()[3])}'de (60 dk önce) kapanır`:'Pegasus: 7 gün önce açılır, 60 dk önce kapanır'):dm?`Genelde ${day(dm-864e5,F()[3])} ${hm(dm-864e5,F()[3])} civarı açılır`:'Genelde kalkıştan 24 saat önce açılır';
+  $('ciNote').textContent=trip?.checkin?'Tamam, check-in yapıldı.':pc&&dm?`Son: ${day(dm-36e5,F()[3])} ${hm(dm-36e5,F()[3])}`:'';
   $('ciLinks').innerHTML=trip?.no?(pc?'<a class="btn" href="https://www.flypgs.com/check-in" target="_blank" rel="noopener">Pegasus online check-in</a>':`<a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(trip.no+' online check-in')}" target="_blank" rel="noopener">Online check-in sayfasını bul</a>`):'';
   loadWx();
   const sv=$('stayView');
@@ -411,27 +408,27 @@ setInterval(()=>{wxKey='';wxData={};loadWx()},30*60*1000);
 const PH={ev:['#3a3f48','#5b616c','Evde'],ber:['#d7141a','#ff5a3c','Berlin havalimanı'],ucak:['#2f6fd6','#5aa9ff','Uçuşta'],saw:['#ff8a3d','#ffb547','Sabiha Gökçen'],bul:['#c2337a','#ff6fa8','Airbnb buluşma']};
 function steps(){
   const dm=depMs(),am=arrMs();if(!dm)return[];const A=F(),B=T(),pc=/^PC/i.test((trip?.no||'').replace(/\s+/g,''));
-  const s=[[dm-2*36e5-tr.jm*6e4,'ev','Evden çık',`${A[1]}'na yolculuk (${tr.jm} dk)`,A[3]],
-  [dm-2*36e5,'ber','Havalimanındasın','Kalkıştan 2 saat önce',A[3]],
-  [dm-60*6e4,'ber','Check-in ve bagaj kapanır',pc?'Pegasus: online check-in ve bagaj teslimi 60 dk önce kapanır':'Havayolunun kapanış saatini kontrol et',A[3]],
-  [dm-40*6e4,'ber','Biniş başlar','Yaklaşık saat, kapı biniş kartında yazar',A[3]],
-  [dm-20*6e4,'ber','Kapı kapanır',pc?'Pegasus: 20 dk önce kapıda olmayan yolcu uçuşu kaçırır':'Kapıda ol',A[3]],
+  const s=[[dm-2*36e5-tr.jm*6e4,'ev','Evden çık',`${tr.jm} dk yol`,A[3]],
+  [dm-2*36e5,'ber','Havalimanındasın',A[1],A[3]],
+  [dm-60*6e4,'ber','Check-in ve bagaj kapanır','Online ve bagaj',A[3]],
+  [dm-40*6e4,'ber','Biniş başlar','Kapı biniş kartında',A[3]],
+  [dm-20*6e4,'ber','Kapı kapanır','Kapıda ol',A[3]],
   [dm,'ucak','Kalkış ✈',`${trip.no||''} ${trip.from} → ${trip.to}`,A[3]]];
   if(am){const meet=am+45*6e4+tr.sm*6e4;
-    s.push([am,'saw','İniş',B[1],B[3]],[am+30*6e4,'saw','Pasaport ve bagaj','Yaklaşık 30 dk',B[3]],[am+45*6e4,'saw','Havalimanından çık',`Airbnb'ye yolculuk (${tr.sm} dk)`,B[3]],
-    [meet,'bul','Airbnb’de Eray’la buluşma',trip.stay||'Şişli',B[3]],[meet-tr.em*6e4,'bul','Eray yola çıkar',`Airbnb'ye ${tr.em} dk yolculuk hesabıyla`,B[3]])}
+    s.push([am,'saw','İniş',B[1],B[3]],[am+30*6e4,'saw','Pasaport ve bagaj','~30 dk',B[3]],[am+45*6e4,'saw','Havalimanından çık',`${tr.sm} dk yol`,B[3]],
+    [meet,'bul','Airbnb’de Eray’la buluşma',trip.stay||'Şişli',B[3]],[meet-tr.em*6e4,'bul','Eray yola çıkar',`${tr.em} dk yol`,B[3]])}
   return s.sort((a,b)=>a[0]-b[0]);
 }
 function renderTl(){
   const el=$('tl'),dm=depMs();
-  if(!dm){el.innerHTML='<p class="small">Uçuş sekmesinden uçuşu ve saatleri ekleyince uçuş gününün zaman çizelgesi burada çıkar.</p>';return}
+  if(!dm){el.innerHTML='<p class="small">Uçuş bilgisi bekleniyor.</p>';return}
   const now=Date.now(),S=steps();let cur=-1;S.forEach((x,i)=>{if(x[0]<=now)cur=i});
   const next=S[cur+1],first=S[0];
   const head=now<first[0]-864e5?`<span class="small">Uçuş gününe ${dur(first[0]-now)} var</span>`:next?`<span class="small">Sıradaki: <b>${esc(next[2])}</b>, ${dur(next[0]-now)} sonra</span>`:'<span class="small">Hepsi tamam. Hoş geldin!</span>';
   el.innerHTML=`<div class="tlh"><h2>${esc(day(dm,F()[3]))}</h2>${head}</div><ol class="tl">${S.map((x,i)=>{const P=PH[x[1]],tz=x[4]===F()[3]?'Berlin':'Türkiye';
     return `<li class="st${i<cur?' past':i===cur?' now':''}" style="--c:${P[0]};--c2:${P[1]}"><div class="tm">${esc(hm(x[0],x[4]))}<small>${tz}</small></div><div class="rail"><span class="dot"></span></div><div class="bx"><b>${esc(x[2])}${i===cur?'<span class="tag2">Şimdi</span>':i===cur+1?'<span class="tag2">Sıradaki</span>':''}</b><span>${esc(x[3])}</span></div></li>`}).join('')}</ol>
   <div class="legend">${Object.values(PH).map(p=>`<span><i style="background:${p[0]}"></i>${esc(p[2])}</span>`).join('')}</div>
-  <p class="small">Saatler uçuş saatine göre hesaplanır. Ev yolculuk süreleri Uçuş sekmesindeki ulaşım kısmından gelir.</p>`;
+`;
 }
 function renderClk(){const n=Date.now();$('clk').innerHTML=`Berlin <b>${hm(n,'Europe/Berlin')}</b> · İstanbul <b>${hm(n,'Europe/Istanbul')}</b>`}
 
@@ -444,16 +441,16 @@ function renderTrans(){
   const dm=depMs(),am=arrMs(),A=F(),B=T();
   let h=`<div class="who">Jalila → ${esc(A[1])}</div>
   <div class="frm"><div class="two"><label>Jalila'nın adresi<input id="a_j" value="${esc(tr.j)}" maxlength="160" placeholder="Sokak, no, şehir"></label><label>Yol (dk)<input id="m_j" type="number" min="10" max="300" step="5" value="${tr.jm}"></label></div></div>`;
-  if(dm){const at=dm-2*36e5;h+=`<div class="two" style="margin-top:10px"><div><div class="small">Evden çık</div><div class="big">${esc(hm(at-tr.jm*6e4,A[3]))}</div></div><div><div class="small">Havalimanında ol</div><div class="big">${esc(hm(at,A[3]))}</div></div></div><p class="small">Kalkıştan 2 saat önce varmak için.</p>`}
+  if(dm){const at=dm-2*36e5;h+=`<div class="two" style="margin-top:10px"><div><div class="small">Evden çık</div><div class="big">${esc(hm(at-tr.jm*6e4,A[3]))}</div></div><div><div class="small">Havalimanında ol</div><div class="big">${esc(hm(at,A[3]))}</div></div></div>`}
   if(tr.j)h+=routeBtns(tr.j,A[2]);
   const stay=trip?.stay||'',meet=am?am+45*6e4+tr.sm*6e4:null;
   h+=`<div class="who">Jalila → Airbnb</div>
   <div class="frm"><div class="two"><label>${esc(B[1])} → Airbnb (dk)<input id="m_s" type="number" min="10" max="300" step="5" value="${tr.sm}"></label><div></div></div></div>`;
-  if(meet)h+=`<div class="two" style="margin-top:10px"><div><div class="small">Havalimanından çık</div><div class="big">${esc(hm(am+45*6e4,B[3]))}</div></div><div><div class="small">Airbnb'de ol</div><div class="big">${esc(hm(meet,B[3]))}</div></div></div><p class="small">İnişten sonra pasaport ve bagaj için yaklaşık 45 dk hesabıyla, Türkiye saati.</p>`;
-  if(stay)h+=routeBtns(B[2],stay);else h+=`<p class="small">Konaklama kartına Airbnb adresini ekle.</p>`;
+  if(meet)h+=`<div class="two" style="margin-top:10px"><div><div class="small">Havalimanından çık</div><div class="big">${esc(hm(am+45*6e4,B[3]))}</div></div><div><div class="small">Airbnb'de ol</div><div class="big">${esc(hm(meet,B[3]))}</div></div></div>`;
+  if(stay)h+=routeBtns(B[2],stay);;
   h+=`<div class="who">Eray → Airbnb</div>
   <div class="frm"><div class="two"><label>Eray'ın adresi<input id="a_e" value="${esc(tr.e)}" maxlength="160" placeholder="Sokak, no, şehir"></label><label>Yol (dk)<input id="m_e" type="number" min="10" max="300" step="5" value="${tr.em}"></label></div></div>`;
-  if(meet){h+=`<div class="two" style="margin-top:10px"><div><div class="small">Evden çık</div><div class="big">${esc(hm(meet-tr.em*6e4,B[3]))}</div></div><div><div class="small">Airbnb'de ol</div><div class="big">${esc(hm(meet,B[3]))}</div></div></div><p class="small">Jalila ile aynı anda Airbnb'de olmak için, Türkiye saati.</p>`}
+  if(meet){h+=`<div class="two" style="margin-top:10px"><div><div class="small">Evden çık</div><div class="big">${esc(hm(meet-tr.em*6e4,B[3]))}</div></div><div><div class="small">Airbnb'de ol</div><div class="big">${esc(hm(meet,B[3]))}</div></div></div>`}
   if(tr.e)h+=routeBtns(tr.e,stay||B[2]);
   $('trans').innerHTML=h;
   const bind=(id,k,num)=>$(id).addEventListener('change',ev=>{tr[k]=num?Math.max(10,Math.min(300,+ev.target.value||60)):ev.target.value.trim().slice(0,160);saveTr();renderTrans()});
@@ -467,7 +464,7 @@ onSnapshot(query(groupsCol,orderBy('o')),snap=>{groups=snap.docs.map(d=>({id:d.i
 onSnapshot(query(itemsCol,orderBy('o')),{includeMetadataChanges:true},snap=>{items=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);say('')}render()},()=>{clearTimeout(timer);say('Listeye bağlanılamadı. Sayfayı yeniden aç.')});
 onSnapshot(tripRef,s=>{trip=s.exists()?s.data():null;if($('flightForm').hidden)renderTrip()},()=>{});
 setInterval(tickClock,20000);
-const VER='8';
+const VER='9';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.reload()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60*1000);
 </script>
