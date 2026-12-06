@@ -327,7 +327,7 @@ function renderTrans(){
 render();renderTrip();
 const timer=setTimeout(()=>{if(!loaded)say('Liste henüz yüklenemedi. İnternet bağlantını kontrol et.')},10000);
 onSnapshot(query(groupsCol,orderBy('o')),snap=>{groups=snap.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
-onSnapshot(query(itemsCol,orderBy('o')),snap=>{items=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);say('')}render()},()=>{clearTimeout(timer);say('Listeye bağlanılamadı. Sayfayı yeniden aç.')});
+onSnapshot(query(itemsCol,orderBy('o')),{includeMetadataChanges:true},snap=>{items=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);say('')}render()},()=>{clearTimeout(timer);say('Listeye bağlanılamadı. Sayfayı yeniden aç.')});
 onSnapshot(tripRef,s=>{trip=s.exists()?s.data():null;if($('flightForm').hidden)renderTrip()},()=>{});
 setInterval(tickClock,30000);
 </script>
