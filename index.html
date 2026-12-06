@@ -174,6 +174,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
           <ul><li><button class="chk" id="ciBtn" aria-pressed="false"><span class="box"></span><span><span class="t">Check-in yaptın mı?</span><span class="note" id="ciNote">Genelde kalkıştan 24 saat önce açılır</span></span></button></li></ul>
           <div class="btns" id="ciLinks"></div>
         </div>
+        <div class="card" style="margin-top:16px">
+          <h2><span class="hole"></span>Konaklama (Airbnb)</h2>
+          <div id="stayView"></div>
+          <form class="add" id="stayForm" hidden><input id="stayIn" maxlength="160" placeholder="Airbnb adresi" aria-label="Airbnb adresi"><button aria-label="Kaydet">✓</button></form>
+          <p class="small">Buluşma noktası. Kapı kodu ve şifre gibi bilgileri buraya yazma, liste linki bilen herkese açık.</p>
+        </div>
       </div>
       <div class="card">
         <h2><span class="hole"></span>Havalimanına ulaşım</h2>
@@ -342,17 +348,22 @@ function renderTrip(){
   $('ciNote').textContent=trip?.checkin?'Tamam, check-in yapıldı.':pc?(dm?`Pegasus: 7 gün önce açılır, ${day(dm-36e5,F()[3])} ${hm(dm-36e5,F()[3])}'de (60 dk önce) kapanır`:'Pegasus: 7 gün önce açılır, 60 dk önce kapanır'):dm?`Genelde ${day(dm-864e5,F()[3])} ${hm(dm-864e5,F()[3])} civarı açılır`:'Genelde kalkıştan 24 saat önce açılır';
   $('ciLinks').innerHTML=trip?.no?(pc?'<a class="btn" href="https://www.flypgs.com/check-in" target="_blank" rel="noopener">Pegasus online check-in</a>':`<a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(trip.no+' online check-in')}" target="_blank" rel="noopener">Online check-in sayfasını bul</a>`):'';
   loadWx();
+  const sv=$('stayView');
+  sv.innerHTML=trip?.stay?`<p style="margin:4px 0 8px;font-weight:500">${esc(trip.stay)}</p><div class="btns"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trip.stay)}" target="_blank" rel="noopener">Haritada aç</a><button class="btn g" id="stayEdit">Düzenle</button></div>`:`<div class="btns"><button class="btn" id="stayEdit">Adres ekle</button></div>`;
+  $('stayEdit').onclick=()=>{$('stayIn').value=trip?.stay||'';$('stayForm').hidden=false;sv.hidden=true;$('stayIn').focus()};
   renderTrans();tickClock();
 }
 function openForm(){$('f_no').value=trip?.no||'';$('f_date').value=trip?.date||'';$('f_from').value=trip?.from||'BER';$('f_to').value=trip?.to||'IST';$('f_dep').value=(trip?.dep||'').slice(11,16);$('f_arr').value=(trip?.arr||'').slice(11,16);$('flightForm').hidden=false;$('flightView').hidden=true}
 function closeForm(){$('flightForm').hidden=true;$('flightView').hidden=false}
 $('f_cancel').onclick=closeForm;
+$('stayForm').addEventListener('submit',e=>{e.preventDefault();const v=$('stayIn').value.trim().slice(0,160);
+  trip=Object.assign({no:'',date:'',from:'BER',to:'IST',dep:'',arr:'',note:'',checkin:false},trip||{},{stay:v});$('stayForm').hidden=true;$('stayView').hidden=false;renderTrip();setDoc(tripRef,trip).catch(fail)});
 $('flightForm').addEventListener('submit',e=>{e.preventDefault();
   const date=$('f_date').value;if(!date){$('f_date').focus();return}
   const dt=$('f_dep').value,at=$('f_arr').value;
-  const d={no:$('f_no').value.trim().toUpperCase().slice(0,40),date,from:$('f_from').value,to:$('f_to').value,dep:dt?date+'T'+dt:'',arr:at?date+'T'+at:'',note:'',checkin:!!trip?.checkin};
+  const d={no:$('f_no').value.trim().toUpperCase().slice(0,40),date,from:$('f_from').value,to:$('f_to').value,dep:dt?date+'T'+dt:'',arr:at?date+'T'+at:'',note:'',checkin:!!trip?.checkin,stay:trip?.stay||''};
   trip=d;renderTrip();closeForm();setDoc(tripRef,d).catch(fail)});
-$('ciBtn').onclick=()=>{const v=!trip?.checkin;trip=Object.assign({no:'',date:'',from:'BER',to:'IST',dep:'',arr:'',note:''},trip||{},{checkin:v});renderTrip();setDoc(tripRef,trip).catch(fail)};
+$('ciBtn').onclick=()=>{const v=!trip?.checkin;trip=Object.assign({no:'',date:'',from:'BER',to:'IST',dep:'',arr:'',note:'',stay:''},trip||{},{checkin:v});renderTrip();setDoc(tripRef,trip).catch(fail)};
 function ics(){
   const dm=depMs();if(!dm)return;const am=arrMs()||dm+3*36e5;
   const z=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
@@ -397,7 +408,7 @@ setInterval(()=>{wxKey='';wxData={};loadWx()},30*60*1000);
 
 
 /* ---- Uçuş günü zaman çizelgesi ---- */
-const PH={ev:['#3a3f48','#5b616c','Evde'],ber:['#d7141a','#ff5a3c','Berlin havalimanı'],ucak:['#2f6fd6','#5aa9ff','Uçuşta'],saw:['#ff8a3d','#ffb547','Sabiha Gökçen'],bul:['#c2337a','#ff6fa8','Buluşma']};
+const PH={ev:['#3a3f48','#5b616c','Evde'],ber:['#d7141a','#ff5a3c','Berlin havalimanı'],ucak:['#2f6fd6','#5aa9ff','Uçuşta'],saw:['#ff8a3d','#ffb547','Sabiha Gökçen'],bul:['#c2337a','#ff6fa8','Airbnb buluşma']};
 function steps(){
   const dm=depMs(),am=arrMs();if(!dm)return[];const A=F(),B=T(),pc=/^PC/i.test((trip?.no||'').replace(/\s+/g,''));
   const s=[[dm-2*36e5-tr.jm*6e4,'ev','Evden çık',`${A[1]}'na yolculuk (${tr.jm} dk)`,A[3]],
@@ -406,8 +417,9 @@ function steps(){
   [dm-40*6e4,'ber','Biniş başlar','Yaklaşık saat, kapı biniş kartında yazar',A[3]],
   [dm-20*6e4,'ber','Kapı kapanır',pc?'Pegasus: 20 dk önce kapıda olmayan yolcu uçuşu kaçırır':'Kapıda ol',A[3]],
   [dm,'ucak','Kalkış ✈',`${trip.no||''} ${trip.from} → ${trip.to}`,A[3]]];
-  if(am){s.push([am,'saw','İniş',B[1],B[3]],[am+30*6e4,'saw','Pasaport ve bagaj','Yaklaşık 30 dk',B[3]],[am+45*6e4,'bul','Eray’la buluşma','Çıkış kapısında',B[3]]);
-    s.push([am+45*6e4-tr.em*6e4,'bul','Eray yola çıkar',`${tr.em} dk yolculuk hesabıyla`,B[3]])}
+  if(am){const meet=am+45*6e4+tr.sm*6e4;
+    s.push([am,'saw','İniş',B[1],B[3]],[am+30*6e4,'saw','Pasaport ve bagaj','Yaklaşık 30 dk',B[3]],[am+45*6e4,'saw','Havalimanından çık',`Airbnb'ye yolculuk (${tr.sm} dk)`,B[3]],
+    [meet,'bul','Airbnb’de Eray’la buluşma',trip.stay||'Şişli',B[3]],[meet-tr.em*6e4,'bul','Eray yola çıkar',`Airbnb'ye ${tr.em} dk yolculuk hesabıyla`,B[3]])}
   return s.sort((a,b)=>a[0]-b[0]);
 }
 function renderTl(){
@@ -424,7 +436,7 @@ function renderTl(){
 function renderClk(){const n=Date.now();$('clk').innerHTML=`Berlin <b>${hm(n,'Europe/Berlin')}</b> · İstanbul <b>${hm(n,'Europe/Istanbul')}</b>`}
 
 /* ---- Ulaşım (adresler sadece bu cihazda) ---- */
-const LS='kalkis-ulasim2';let tr={j:'',jm:60,e:'',em:60};try{Object.assign(tr,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
+const LS='kalkis-ulasim2';let tr={j:'',jm:60,e:'',em:60,sm:75};try{Object.assign(tr,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
 const saveTr=()=>{try{localStorage.setItem(LS,JSON.stringify(tr))}catch(e){}};
 function routeBtns(addr,dest){const o=encodeURIComponent(addr),d=encodeURIComponent(dest);
   return `<div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}&travelmode=transit" target="_blank" rel="noopener">Google Maps</a><a class="btn g" href="https://maps.apple.com/?saddr=${o}&daddr=${d}&dirflg=r" target="_blank" rel="noopener">Apple Haritalar</a><a class="btn g" href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}&travelmode=driving" target="_blank" rel="noopener">Araba</a></div>`}
@@ -434,13 +446,18 @@ function renderTrans(){
   <div class="frm"><div class="two"><label>Jalila'nın adresi<input id="a_j" value="${esc(tr.j)}" maxlength="160" placeholder="Sokak, no, şehir"></label><label>Yol (dk)<input id="m_j" type="number" min="10" max="300" step="5" value="${tr.jm}"></label></div></div>`;
   if(dm){const at=dm-2*36e5;h+=`<div class="two" style="margin-top:10px"><div><div class="small">Evden çık</div><div class="big">${esc(hm(at-tr.jm*6e4,A[3]))}</div></div><div><div class="small">Havalimanında ol</div><div class="big">${esc(hm(at,A[3]))}</div></div></div><p class="small">Kalkıştan 2 saat önce varmak için.</p>`}
   if(tr.j)h+=routeBtns(tr.j,A[2]);
-  h+=`<div class="who">Eray → ${esc(B[1])}</div>
+  const stay=trip?.stay||'',meet=am?am+45*6e4+tr.sm*6e4:null;
+  h+=`<div class="who">Jalila → Airbnb</div>
+  <div class="frm"><div class="two"><label>${esc(B[1])} → Airbnb (dk)<input id="m_s" type="number" min="10" max="300" step="5" value="${tr.sm}"></label><div></div></div></div>`;
+  if(meet)h+=`<div class="two" style="margin-top:10px"><div><div class="small">Havalimanından çık</div><div class="big">${esc(hm(am+45*6e4,B[3]))}</div></div><div><div class="small">Airbnb'de ol</div><div class="big">${esc(hm(meet,B[3]))}</div></div></div><p class="small">İnişten sonra pasaport ve bagaj için yaklaşık 45 dk hesabıyla, Türkiye saati.</p>`;
+  if(stay)h+=routeBtns(B[2],stay);else h+=`<p class="small">Konaklama kartına Airbnb adresini ekle.</p>`;
+  h+=`<div class="who">Eray → Airbnb</div>
   <div class="frm"><div class="two"><label>Eray'ın adresi<input id="a_e" value="${esc(tr.e)}" maxlength="160" placeholder="Sokak, no, şehir"></label><label>Yol (dk)<input id="m_e" type="number" min="10" max="300" step="5" value="${tr.em}"></label></div></div>`;
-  if(am){const out=am+45*6e4;h+=`<div class="two" style="margin-top:10px"><div><div class="small">Evden çık</div><div class="big">${esc(hm(out-tr.em*6e4,B[3]))}</div></div><div><div class="small">Çıkışta ol</div><div class="big">${esc(hm(out,B[3]))}</div></div></div><p class="small">İnişten sonra bagaj ve pasaport için yaklaşık 45 dk hesabıyla, Türkiye saati.</p>`}
-  if(tr.e)h+=routeBtns(tr.e,B[2]);
+  if(meet){h+=`<div class="two" style="margin-top:10px"><div><div class="small">Evden çık</div><div class="big">${esc(hm(meet-tr.em*6e4,B[3]))}</div></div><div><div class="small">Airbnb'de ol</div><div class="big">${esc(hm(meet,B[3]))}</div></div></div><p class="small">Jalila ile aynı anda Airbnb'de olmak için, Türkiye saati.</p>`}
+  if(tr.e)h+=routeBtns(tr.e,stay||B[2]);
   $('trans').innerHTML=h;
   const bind=(id,k,num)=>$(id).addEventListener('change',ev=>{tr[k]=num?Math.max(10,Math.min(300,+ev.target.value||60)):ev.target.value.trim().slice(0,160);saveTr();renderTrans()});
-  bind('a_j','j');bind('m_j','jm',1);bind('a_e','e');bind('m_e','em',1);
+  bind('a_j','j');bind('m_j','jm',1);bind('a_e','e');bind('m_e','em',1);bind('m_s','sm',1);
 }
 
 /* ---- Canlı veri ---- */
@@ -450,6 +467,9 @@ onSnapshot(query(groupsCol,orderBy('o')),snap=>{groups=snap.docs.map(d=>({id:d.i
 onSnapshot(query(itemsCol,orderBy('o')),{includeMetadataChanges:true},snap=>{items=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);say('')}render()},()=>{clearTimeout(timer);say('Listeye bağlanılamadı. Sayfayı yeniden aç.')});
 onSnapshot(tripRef,s=>{trip=s.exists()?s.data():null;if($('flightForm').hidden)renderTrip()},()=>{});
 setInterval(tickClock,20000);
+const VER='8';
+async function checkVer(){try{const t=await (await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)location.reload()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60*1000);
 </script>
 </body>
 </html>
