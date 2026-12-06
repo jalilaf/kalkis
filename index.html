@@ -62,13 +62,14 @@ button{font:inherit;color:inherit}
     <div class="main">
       <div class="lbl">Yolcu: Jalila · Uçuş günü</div>
       <div class="route">
-        <span class="city">Berlin</span>
+        <span class="city" id="fromCity">Berlin</span>
         <span class="plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d7141a" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5v5.5l-2 1.5V23l3.5-1 3.5 1v-1.5l-2-1.5V13z" transform="rotate(90 12 12)"/></svg></span>
-        <span class="city">Türkiye</span>
+        <span class="city" id="toCity">Türkiye</span>
       </div>
       <div class="meta">
-        <div><span class="lbl">Tarih</span><b>Çarşamba, 9 Aralık</b></div>
-        <div><span class="lbl">Kalan gün</span><b id="days">–</b></div>
+        <div><span class="lbl" id="depLbl">Kalkış</span><b id="depTxt">Çarşamba, 9 Aralık</b></div>
+        <div><span class="lbl">Kalkışa kalan</span><b id="days">–</b></div>
+        <div><span class="lbl" id="arrLbl">Varış</span><b id="arrTxt">–</b></div>
         <div><span class="lbl">Kalan iş</span><b id="left">–</b></div>
       </div>
     </div>
@@ -115,6 +116,52 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 </style>
 <main class="wrap">
   <div class="status" id="status">Liste yükleniyor…</div>
+  <div class="alert" id="alert" hidden></div>
+  <style>
+  .plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px;align-items:start}
+  @media(max-width:760px){.plan{grid-template-columns:1fr}}
+  .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:6px 0 10px;font-size:15px}
+  .kv dt{color:var(--mute);font-size:13px;padding-top:2px}.kv dd{margin:0;font-weight:500}
+  .frm{display:grid;gap:10px;margin-top:6px}
+  .frm label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+  .frm input,.frm select{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;font-size:15px}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+  .big{font-size:clamp(26px,4vw,34px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+  .small{font-size:13px;color:var(--mute);margin:4px 0}
+  .alert{background:var(--red);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-weight:600}
+  </style>
+  <div class="plan">
+    <section class="tag" id="flight">
+      <h2><span class="hole"></span>Uçak bileti</h2>
+      <p class="sub">Uçuş bilgileri ikinizde de görünür</p>
+      <div id="flightView"></div>
+      <form class="frm" id="flightForm" hidden>
+        <label>Havayolu ve uçuş no<input id="f_no" maxlength="40" placeholder="ör. TK 1724"></label>
+        <div class="two">
+          <label>Kalkış havalimanı<select id="f_from"></select></label>
+          <label>Varış havalimanı<select id="f_to"></select></label>
+        </div>
+        <div class="two">
+          <label>Kalkış (Berlin saati)<input id="f_dep" type="datetime-local"></label>
+          <label>Varış (Türkiye saati)<input id="f_arr" type="datetime-local"></label>
+        </div>
+        <label>Terminal / not<input id="f_note" maxlength="80" placeholder="ör. Terminal 1, bagaj 23 kg"></label>
+        <div class="btns"><button class="btn" type="submit">Kaydet</button><button class="btn ghost" type="button" id="f_cancel">Vazgeç</button></div>
+      </form>
+    </section>
+    <section class="tag" id="trans">
+      <h2><span class="hole"></span>Havalimanına ulaşım</h2>
+      <p class="sub">Ev adresi sadece bu cihazda saklanır</p>
+      <div class="frm">
+        <label>Ev adresi<input id="t_addr" maxlength="160" placeholder="Sokak, numara, posta kodu, şehir" autocomplete="street-address"></label>
+        <label>Evden havalimanına yolculuk (dakika)<input id="t_min" type="number" min="10" max="300" step="5" value="60"></label>
+      </div>
+      <div id="transView"></div>
+    </section>
+  </div>
   <div class="grid" id="grid"></div>
   <div class="foot">
     <span>Ortak liste: Jalila ve Eray’ın yaptığı her değişiklik anında ikinize de görünür.</span>
@@ -125,7 +172,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 <style>.status{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;color:var(--mute)}.status:empty{display:none}.by{font-size:12px;color:var(--teal);margin-left:6px}</style>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {initializeFirestore,persistentLocalCache,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,collection,doc,addDoc,updateDoc,deleteDoc,setDoc,onSnapshot,query,orderBy} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const app=initializeApp({apiKey:"AIzaSyCy-q9HkLHXMS8kz9fXRZ4FP6qlSSCkHpc",authDomain:"kalkis-ca952.firebaseapp.com",projectId:"kalkis-ca952",storageBucket:"kalkis-ca952.firebasestorage.app",messagingSenderId:"96885365654",appId:"1:96885365654:web:4751fc88640b97a6dedbb7"});
 let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache()})}catch(e){fs=initializeFirestore(app,{})}
 const col=collection(fs,'lists','kalkis-w61g7hs7umy5a0sf17n6','items');
@@ -154,9 +201,7 @@ function stats(){
   document.getElementById('arc').setAttribute('stroke-dashoffset',(301.6*(1-p/100)).toFixed(1));
   document.getElementById('count').textContent=done+' / '+tot+' hazır';
   document.getElementById('left').textContent=(tot-done)+' madde';
-  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),fly=new Date(2026,11,9);
-  const d=Math.round((fly-today)/864e5);
-  document.getElementById('days').textContent=d>0?d+' gün':d===0?'Bugün!':'İyi yolculuklar';
+  tickClock();
 }
 const fail=()=>say('Değişiklik kaydedilemedi. İnternet bağlantını kontrol et.');
 grid.addEventListener('click',e=>{
@@ -175,7 +220,83 @@ grid.addEventListener('submit',e=>{
 document.getElementById('reset').addEventListener('click',async()=>{
   for(const it of items.filter(i=>i.d)){try{await updateDoc(doc(col,it.id),{d:false})}catch(e){fail();break}}
 });
+
+/* ---- Uçuş, geri sayım, hatırlatıcı, ulaşım ---- */
+const LIST='kalkis-w61g7hs7umy5a0sf17n6';
+const tripRef=doc(fs,'lists',LIST,'meta','trip');
+const AIR={BER:['Berlin','Berlin Brandenburg Havalimanı','Berlin Brandenburg Airport BER','Europe/Berlin'],HAM:['Hamburg','Hamburg Havalimanı','Hamburg Airport','Europe/Berlin'],FRA:['Frankfurt','Frankfurt Havalimanı','Frankfurt Airport','Europe/Berlin'],MUC:['Münih','Münih Havalimanı','Munich Airport','Europe/Berlin'],DUS:['Düsseldorf','Düsseldorf Havalimanı','Düsseldorf Airport','Europe/Berlin'],
+IST:['İstanbul','İstanbul Havalimanı','Istanbul Airport','Europe/Istanbul'],SAW:['İstanbul','Sabiha Gökçen','Sabiha Gökçen Airport','Europe/Istanbul'],ESB:['Ankara','Esenboğa','Esenboğa Airport','Europe/Istanbul'],ADB:['İzmir','Adnan Menderes','Izmir Adnan Menderes Airport','Europe/Istanbul'],AYT:['Antalya','Antalya Havalimanı','Antalya Airport','Europe/Istanbul'],DLM:['Dalaman','Dalaman Havalimanı','Dalaman Airport','Europe/Istanbul'],BJV:['Bodrum','Milas-Bodrum','Milas-Bodrum Airport','Europe/Istanbul'],TZX:['Trabzon','Trabzon Havalimanı','Trabzon Airport','Europe/Istanbul'],ADA:['Adana','Adana Havalimanı','Adana Airport','Europe/Istanbul'],GZT:['Gaziantep','Gaziantep Havalimanı','Gaziantep Airport','Europe/Istanbul'],KYA:['Konya','Konya Havalimanı','Konya Airport','Europe/Istanbul'],ASR:['Kayseri','Kayseri Havalimanı','Kayseri Airport','Europe/Istanbul']};
+const FROMS=['BER','HAM','FRA','MUC','DUS'],TOS=['IST','SAW','ESB','ADB','AYT','DLM','BJV','TZX','ADA','GZT','KYA','ASR'];
+const $=id=>document.getElementById(id);
+$('f_from').innerHTML=FROMS.map(c=>`<option value="${c}">${c} · ${AIR[c][1]}</option>`).join('');
+$('f_to').innerHTML=TOS.map(c=>`<option value="${c}">${c} · ${AIR[c][1]}</option>`).join('');
+let trip=null;
+function offsetMs(ms,tz){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-ms}
+function zoned(local,tz){if(!local)return null;const m=local.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);if(!m)return null;const g=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]);let t=g-offsetMs(g,tz);t=g-offsetMs(t,tz);return t}
+const fmt=(ms,tz)=>new Intl.DateTimeFormat('tr-TR',{timeZone:tz,weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(ms));
+const hm=(ms,tz)=>new Intl.DateTimeFormat('tr-TR',{timeZone:tz,hour:'2-digit',minute:'2-digit'}).format(new Date(ms));
+function dur(ms){if(ms<=0)return null;const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d} g ${h} sa ${mi} dk`:h?`${h} sa ${mi} dk`:`${mi} dk`}
+function depMs(){return trip?zoned(trip.dep,AIR[trip.from]?.[3]||'Europe/Berlin'):null}
+function arrMs(){return trip?zoned(trip.arr,AIR[trip.to]?.[3]||'Europe/Istanbul'):null}
+function tickClock(){
+  const now=Date.now(),dm=depMs(),am=arrMs();
+  if(!dm){$('days').textContent='Bileti ekle';return}
+  const left=dur(dm-now);
+  $('days').textContent=left||(am&&am>now?'Uçuştasın':'İyi tatiller');
+  const al=$('alert'),open=items.filter(i=>!i.d).length;
+  if(dm-now>0&&dm-now<864e5&&open>0){al.hidden=false;al.textContent=`Kalkışa ${left} kaldı. ${open} madde hâlâ hazır değil. Her şey hazır mı?`}else al.hidden=true;
+  const fv=$('cdArr');if(fv)fv.textContent=am?(dur(am-now)||'İndin'):'–';
+  const fd=$('cdDep');if(fd)fd.textContent=left||'Kalktı';
+}
+function renderTrip(){
+  const v=$('flightView');
+  if(!trip||!trip.dep){v.innerHTML=`<p class="small">Henüz uçuş bilgisi yok.</p><div class="btns"><button class="btn" id="f_edit">Bileti ekle</button></div>`;}
+  else{const F=AIR[trip.from]||AIR.BER,T=AIR[trip.to]||AIR.IST,dm=depMs(),am=arrMs();
+    v.innerHTML=`<dl class="kv"><dt>Uçuş</dt><dd>${esc(trip.no||'–')}</dd><dt>Kalkış</dt><dd>${esc(trip.from)} · ${dm?esc(fmt(dm,F[3])):'–'} <span class="small">(Berlin saati)</span></dd><dt>Varış</dt><dd>${esc(trip.to)} · ${am?esc(fmt(am,T[3])):'–'} <span class="small">(Türkiye saati)</span></dd>${trip.note?`<dt>Not</dt><dd>${esc(trip.note)}</dd>`:''}</dl>
+    <div class="two"><div><div class="small">Kalkışa</div><div class="big" id="cdDep">–</div></div><div><div class="small">İnişe</div><div class="big" id="cdArr">–</div></div></div>
+    <div class="btns" style="margin-top:12px"><button class="btn" id="f_ics">Takvime hatırlatıcı ekle</button><button class="btn ghost" id="f_edit">Düzenle</button></div>
+    <p class="small">Takvim seni kalkıştan 1 gün ve 3 saat önce “Her şey hazır mı?” diye uyarır.</p>`;
+    $('fromCity').textContent=F[0];$('toCity').textContent=T[0];
+    $('depTxt').textContent=dm?fmt(dm,F[3]):'–';$('arrTxt').textContent=am?hm(am,T[3])+' (TR)':'–';}
+  $('f_edit').onclick=openForm;const ic=$('f_ics');if(ic)ic.onclick=ics;
+  renderTrans();tickClock();
+}
+function openForm(){$('f_no').value=trip?.no||'';$('f_from').value=trip?.from||'BER';$('f_to').value=trip?.to||'IST';$('f_dep').value=trip?.dep||'';$('f_arr').value=trip?.arr||'';$('f_note').value=trip?.note||'';$('flightForm').hidden=false;$('flightView').hidden=true}
+function closeForm(){$('flightForm').hidden=true;$('flightView').hidden=false}
+$('f_cancel').onclick=closeForm;
+$('flightForm').addEventListener('submit',e=>{e.preventDefault();
+  const d={no:$('f_no').value.trim().slice(0,40),from:$('f_from').value,to:$('f_to').value,dep:$('f_dep').value,arr:$('f_arr').value,note:$('f_note').value.trim().slice(0,80)};
+  if(!d.dep){$('f_dep').focus();return}
+  trip=d;renderTrip();closeForm();setDoc(tripRef,d).catch(fail)});
+onSnapshot(tripRef,s=>{trip=s.exists()?s.data():null;if($('flightForm').hidden)renderTrip()},()=>{});
+function ics(){
+  const dm=depMs();if(!dm)return;const am=arrMs()||dm+3*36e5;
+  const z=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const open=items.filter(i=>!i.d).length,url=location.href.split('#')[0];
+  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kalkis//TR','BEGIN:VEVENT','UID:kalkis-'+dm+'@jalilaf.github.io','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(dm),'DTEND:'+z(am),
+  'SUMMARY:✈️ Uçuş '+(trip.no||'')+' '+trip.from+' → '+trip.to,'DESCRIPTION:Her şey hazır mı? Kalkış listesine bak: '+url,'URL:'+url,
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Yarın uçuyorsun. Her şey hazır mı? Pasaport, oturum kartı, SIM kart!','TRIGGER:-P1D','END:VALARM',
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Kalkışa 3 saat kaldı. Her şey hazır mı? Listeyi kontrol et.','TRIGGER:-PT3H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='kalkis-ucus.ics';document.body.appendChild(a);a.click();a.remove();
+}
+const LS='kalkis-ulasim';let tr={addr:'',min:60};try{Object.assign(tr,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
+$('t_addr').value=tr.addr;$('t_min').value=tr.min;
+const saveTr=()=>{tr.addr=$('t_addr').value.trim();tr.min=Math.max(10,Math.min(300,+$('t_min').value||60));try{localStorage.setItem(LS,JSON.stringify(tr))}catch(e){}renderTrans()};
+$('t_addr').addEventListener('change',saveTr);$('t_min').addEventListener('change',saveTr);
+function renderTrans(){
+  const v=$('transView'),code=trip?.from||'BER',A=AIR[code]||AIR.BER,dm=depMs();
+  let h='';
+  if(dm){const at=dm-2*36e5,lv=at-tr.min*6e4;h+=`<div class="two" style="margin-top:12px"><div><div class="small">Evden çıkış</div><div class="big">${esc(hm(lv,A[3]))}</div></div><div><div class="small">Havalimanında ol</div><div class="big">${esc(hm(at,A[3]))}</div></div></div><p class="small">Kalkıştan 2 saat önce havalimanında olacak şekilde, ${tr.min} dk yolculuk hesabıyla. ${esc(A[1])}.</p>`}
+  else h+=`<p class="small" style="margin-top:10px">Bileti eklersen evden çıkış saatini hesaplarım.</p>`;
+  const dest=encodeURIComponent(A[2]);
+  if(tr.addr){const o=encodeURIComponent(tr.addr);h+=`<div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${dest}&travelmode=transit" target="_blank" rel="noopener">Google Maps (toplu taşıma)</a><a class="btn ghost" href="https://maps.apple.com/?saddr=${o}&daddr=${dest}&dirflg=r" target="_blank" rel="noopener">Apple Haritalar</a><a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${dest}&travelmode=driving" target="_blank" rel="noopener">Araba / taksi</a></div>`}
+  else h+=`<p class="small">Adresini girince ${esc(A[1])} için yol tarifi butonları çıkar.</p>`;
+  v.innerHTML=h;
+}
 render();
+renderTrip();
+setInterval(tickClock,30000);
+
 const timer=setTimeout(()=>{if(!loaded)say('Liste henüz yüklenemedi. İnternet bağlantını kontrol et.')},10000);
 onSnapshot(query(col,orderBy('o')),{includeMetadataChanges:false},snap=>{
   items=snap.docs.map(d=>({id:d.id,...d.data()}));
