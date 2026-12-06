@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkış</title>
+<meta name="theme-color" content="#d7141a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalkış">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a personal pre-flight list
+   IDEA a boarding pass with a tear-off stub, the checklist as luggage tags
+   PICTURE the boarding pass: Berlin to Türkiye, days left, progress filling the stub
+   COLOUR Turkish red band, white ground, ink, deep teal support
+   TYPE Outfit + Inter
+   LAYOUT pass across the top; tag cards in two columns on iPad, one on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181d,#eef0f2);--mute:light-dark(#5d646e,#a3aab3);--red:#d7141a;--card:light-dark(#f6f6f4,#1c1f24);--line:light-dark(#e3e3df,#2c3037);--teal:light-dark(#0c6b6b,#5cc6c0);--done:light-dark(#9aa0a8,#6b717a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.02em}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);padding:calc(clamp(20px,4vw,44px) + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(56px,7vw,80px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.brand{max-width:1100px;margin:0 auto 14px;color:#fff;font-family:Outfit,sans-serif;font-weight:700;font-size:26px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.pass{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 220px;background:#fff;color:#15181d;border-radius:18px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.12)}
+.main{padding:22px 26px 24px}
+.lbl{font-size:13px;color:#6a717b}
+.route{display:flex;align-items:center;gap:16px;margin:6px 0 14px}
+.city{font-family:Outfit,sans-serif;font-weight:700;font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.02em}
+.plane{flex:1;height:2px;background:repeating-linear-gradient(90deg,#c9ccd1 0 8px,transparent 8px 14px);position:relative;min-width:40px}
+.plane svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;background:#fff;padding:2px}
+.meta{display:flex;flex-wrap:wrap;gap:18px 34px}
+.meta b{display:block;font-family:Outfit,sans-serif;font-size:20px;font-weight:600;white-space:nowrap}
+.stub{border-left:2px dashed #d5d7db;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fbfbfa;position:relative}
+.stub::before,.stub::after{content:"";position:absolute;left:-13px;width:24px;height:24px;border-radius:50%;background:var(--red)}
+.stub::before{top:-12px}.stub::after{bottom:-12px}
+.ring{width:120px;height:120px}
+.ring circle{fill:none;stroke-width:12}
+.ring .bgc{stroke:#ececea}.ring .fg{stroke:var(--red);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.pct{font-family:Outfit,sans-serif;font-weight:700;font-size:28px;fill:#15181d}
+.sim{max-width:1100px;margin:14px auto 0;color:#fff;font-weight:600;display:flex;gap:10px;align-items:center;font-size:15px}
+.sim span{background:#fff;color:var(--red);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+@media(max-width:600px){.pass{grid-template-columns:1fr}.stub{border-left:0;border-top:2px dashed #d5d7db;flex-direction:row;gap:16px}.stub::before,.stub::after{top:-13px;left:auto;bottom:auto}.stub::before{left:-12px}.stub::after{right:-12px}.ring{width:90px;height:90px}.main{padding:18px}}
+</style>
+<header class="top">
+  <div class="brand"><img src="icon-192.png" alt="" width="34" height="34" style="border-radius:9px;border:2px solid #fff">Kalkış</div>
+  <div class="pass">
+    <div class="main">
+      <div class="lbl">Yolcu: Jalila · Uçuş günü</div>
+      <div class="route">
+        <span class="city">Berlin</span>
+        <span class="plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d7141a" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5v5.5l-2 1.5V23l3.5-1 3.5 1v-1.5l-2-1.5V13z" transform="rotate(90 12 12)"/></svg></span>
+        <span class="city">Türkiye</span>
+      </div>
+      <div class="meta">
+        <div><span class="lbl">Tarih</span><b>Çarşamba, 9 Aralık</b></div>
+        <div><span class="lbl">Kalan gün</span><b id="days">–</b></div>
+        <div><span class="lbl">Kalan iş</span><b id="left">–</b></div>
+      </div>
+    </div>
+    <div class="stub">
+      <svg class="ring" viewBox="0 0 120 120" aria-label="İlerleme">
+        <circle class="bgc" cx="60" cy="60" r="48"/>
+        <circle class="fg" id="arc" cx="60" cy="60" r="48" transform="rotate(-90 60 60)" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+        <text class="pct" id="pct" x="60" y="70" text-anchor="middle">0%</text>
+      </svg>
+      <div class="lbl" id="count">0 / 0 hazır</div>
+    </div>
+  </div>
+  <div class="sim"><span>Unutma</span> SIM kart çantada mı?</div>
+</header>
+
+<style>
+.wrap{max-width:1100px;margin:-36px auto 0;padding:0 max(5vw,16px) 48px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 12px;position:relative}
+.tag h2{margin:0 0 2px;font-size:22px;font-weight:600;display:flex;align-items:center;gap:10px}
+.hole{width:14px;height:14px;border-radius:50%;border:3px solid var(--teal);flex:none}
+.sub{font-size:13px;color:var(--mute);margin:0 0 8px 24px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+.chk{flex:1;display:flex;align-items:center;gap:14px;min-height:52px;padding:6px 2px;background:none;border:0;text-align:left;cursor:pointer;font-size:17px}
+.box{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);flex:none;display:grid;place-items:center;transition:background .15s}
+.box svg{width:18px;height:18px;opacity:0}
+.on .box{background:var(--teal);border-color:var(--teal)}
+.on .box svg{opacity:1}
+.on .t{color:var(--done);text-decoration:line-through}
+.note{display:block;font-size:13px;color:var(--mute)}
+.star .t{font-weight:600}
+.star .t::after{content:"Unutma";margin-left:8px;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:99px;padding:1px 8px;vertical-align:2px;text-decoration:none;display:inline-block}
+.del{width:44px;height:44px;border:0;background:none;color:var(--mute);border-radius:10px;cursor:pointer;font-size:20px;opacity:.55}
+.del:hover,.del:focus-visible{opacity:1;background:var(--line)}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{flex:1;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.add button{min-width:44px;min-height:44px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-size:22px;cursor:pointer}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;color:var(--mute);font-size:13px}
+.reset{border:1px solid var(--line);background:none;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+<main class="wrap">
+  <div class="status" id="status">Liste yükleniyor…</div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">
+    <span>Ortak liste: Jalila ve Eray’ın yaptığı her değişiklik anında ikinize de görünür.</span>
+    <button class="reset" id="reset">Tüm işaretleri kaldır</button>
+  </div>
+</main>
+
+<style>.status{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;color:var(--mute)}.status:empty{display:none}.by{font-size:12px;color:var(--teal);margin-left:6px}</style>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {initializeFirestore,persistentLocalCache,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const app=initializeApp({apiKey:"AIzaSyCy-q9HkLHXMS8kz9fXRZ4FP6qlSSCkHpc",authDomain:"kalkis-ca952.firebaseapp.com",projectId:"kalkis-ca952",storageBucket:"kalkis-ca952.firebasestorage.app",messagingSenderId:"96885365654",appId:"1:96885365654:web:4751fc88640b97a6dedbb7"});
+let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache()})}catch(e){fs=initializeFirestore(app,{})}
+const col=collection(fs,'lists','kalkis-w61g7hs7umy5a0sf17n6','items');
+const GROUPS=[
+ {id:'yanina',h:'Yanına al',s:'Belgeler ve para'},
+ {id:'canta',h:'Çantalar',s:'Hazırlanacak'},
+ {id:'elek',h:'Elektronik',s:'Sırt çantasına'},
+ {id:'eray',h:'Eray’ın eşyaları',s:'Eray kendi listesini buraya ekleyebilir'},
+ {id:'gotur',h:'Götürülecekler',s:'Evden ve kilerden'},
+ {id:'ben',h:'Kendim için',s:'Gitmeden önce'},
+ {id:'ev',h:'Ev',s:'Çıkmadan önce'}
+];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tick='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const grid=document.getElementById('grid'),st=document.getElementById('status');
+let items=[],loaded=false;
+const say=t=>{st.textContent=t};
+function render(){
+  grid.innerHTML=GROUPS.map(g=>{const list=items.filter(i=>i.g===g.id);
+  return `<section class="tag"><h2><span class="hole"></span>${esc(g.h)}</h2><p class="sub">${esc(g.s)}</p><ul>${list.length?list.map(it=>`<li><button class="chk${it.d?' on':''}${it.star?' star':''}" data-id="${esc(it.id)}" aria-pressed="${!!it.d}"><span class="box">${tick}</span><span><span class="t">${esc(it.t)}</span>${it.n?`<span class="note">${esc(it.n)}</span>`:''}</span></button><button class="del" data-x="${esc(it.id)}" aria-label="Sil">×</button></li>`).join(''):`<li><span class="note" style="padding:12px 2px">Henüz madde yok</span></li>`}</ul><form class="add" data-g="${g.id}"><input id="add-${g.id}" placeholder="Madde ekle" aria-label="${esc(g.h)} listesine ekle" maxlength="200"><button aria-label="Ekle">+</button></form></section>`}).join('');
+  stats();
+}
+function stats(){
+  const done=items.filter(i=>i.d).length,tot=items.length,p=tot?Math.round(done/tot*100):0;
+  document.getElementById('pct').textContent=p+'%';
+  document.getElementById('arc').setAttribute('stroke-dashoffset',(301.6*(1-p/100)).toFixed(1));
+  document.getElementById('count').textContent=done+' / '+tot+' hazır';
+  document.getElementById('left').textContent=(tot-done)+' madde';
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),fly=new Date(2026,11,9);
+  const d=Math.round((fly-today)/864e5);
+  document.getElementById('days').textContent=d>0?d+' gün':d===0?'Bugün!':'İyi yolculuklar';
+}
+const fail=()=>say('Değişiklik kaydedilemedi. İnternet bağlantını kontrol et.');
+grid.addEventListener('click',e=>{
+  const c=e.target.closest('.chk');
+  if(c){const it=items.find(i=>i.id===c.dataset.id);if(!it)return;const v=!it.d;c.classList.toggle('on',v);updateDoc(doc(col,it.id),{d:v}).catch(fail);return}
+  const x=e.target.closest('.del');
+  if(x){deleteDoc(doc(col,x.dataset.x)).catch(fail)}
+});
+grid.addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target,inp=f.querySelector('input'),v=inp.value.trim();
+  if(!v)return;inp.value='';
+  addDoc(col,{g:f.dataset.g,t:v.slice(0,200),d:false,o:Date.now()}).catch(fail);
+  setTimeout(()=>{const a=document.getElementById('add-'+f.dataset.g);if(a)a.focus()},50);
+});
+document.getElementById('reset').addEventListener('click',async()=>{
+  for(const it of items.filter(i=>i.d)){try{await updateDoc(doc(col,it.id),{d:false})}catch(e){fail();break}}
+});
+render();
+const timer=setTimeout(()=>{if(!loaded)say('Liste henüz yüklenemedi. İnternet bağlantını kontrol et.')},10000);
+onSnapshot(query(col,orderBy('o')),{includeMetadataChanges:false},snap=>{
+  items=snap.docs.map(d=>({id:d.id,...d.data()}));
+  if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);say('')}
+  render();
+},err=>{clearTimeout(timer);say('Listeye bağlanılamadı. Sayfayı yeniden aç.')});
+</script>
+</body>
+</html>
