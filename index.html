@@ -15,12 +15,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, a personal pre-flight list
-   IDEA a boarding pass with a tear-off stub, the checklist as luggage tags
-   PICTURE the boarding pass: Berlin to Türkiye, days left, progress filling the stub
+/* VOICE everyday, a shared pre-flight list for two people
+   IDEA a boarding pass on top, tabs like ticket stubs below
+   PICTURE the compact boarding pass: route, countdown, progress ring
    COLOUR Turkish red band, white ground, ink, deep teal support
    TYPE Outfit + Inter
-   LAYOUT pass across the top; tag cards in two columns on iPad, one on phone */
+   LAYOUT pass, sticky tabs, one panel at a time; cards in two columns on iPad, one on phone */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181d,#eef0f2);--mute:light-dark(#5d646e,#a3aab3);--red:#d7141a;--card:light-dark(#f6f6f4,#1c1f24);--line:light-dark(#e3e3df,#2c3037);--teal:light-dark(#0c6b6b,#5cc6c0);--done:light-dark(#9aa0a8,#6b717a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -28,281 +28,308 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.big{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.02em}
 button{font:inherit;color:inherit}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--red);padding:calc(clamp(20px,4vw,44px) + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(56px,7vw,80px) max(5vw,16px,env(safe-area-inset-left,0px))}
-.brand{max-width:1100px;margin:0 auto 14px;color:#fff;font-family:Outfit,sans-serif;font-weight:700;font-size:26px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
-.pass{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 220px;background:#fff;color:#15181d;border-radius:18px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.12)}
-.main{padding:22px 26px 24px}
+.top{background:var(--red);padding:calc(16px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 18px max(5vw,16px,env(safe-area-inset-left,0px))}
+.in{max-width:1100px;margin:0 auto}
+.brand{color:#fff;font-family:Outfit,sans-serif;font-weight:700;font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.brand img{border-radius:8px;border:2px solid #fff}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) auto;background:#fff;color:#15181d;border-radius:16px;overflow:hidden}
+.main{padding:14px 20px}
 .lbl{font-size:13px;color:#6a717b}
-.route{display:flex;align-items:center;gap:16px;margin:6px 0 14px}
-.city{font-family:Outfit,sans-serif;font-weight:700;font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.02em}
-.plane{flex:1;height:2px;background:repeating-linear-gradient(90deg,#c9ccd1 0 8px,transparent 8px 14px);position:relative;min-width:40px}
-.plane svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;background:#fff;padding:2px}
-.meta{display:flex;flex-wrap:wrap;gap:18px 34px}
-.meta b{display:block;font-family:Outfit,sans-serif;font-size:20px;font-weight:600;white-space:nowrap}
-.stub{border-left:2px dashed #d5d7db;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fbfbfa;position:relative}
-.stub::before,.stub::after{content:"";position:absolute;left:-13px;width:24px;height:24px;border-radius:50%;background:var(--red)}
-.stub::before{top:-12px}.stub::after{bottom:-12px}
-.ring{width:120px;height:120px}
+.route{display:flex;align-items:center;gap:12px;font-family:Outfit,sans-serif;font-weight:700;font-size:clamp(24px,4.5vw,36px);line-height:1.1}
+.dash{flex:1;height:2px;background:repeating-linear-gradient(90deg,#c9ccd1 0 8px,transparent 8px 14px);min-width:24px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:8px}
+.meta b{display:block;font-family:Outfit,sans-serif;font-size:18px;font-weight:600;white-space:nowrap}
+.stub{border-left:2px dashed #d5d7db;padding:12px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fbfbfa}
+.ring{width:76px;height:76px}
 .ring circle{fill:none;stroke-width:12}
 .ring .bgc{stroke:#ececea}.ring .fg{stroke:var(--red);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
-.pct{font-family:Outfit,sans-serif;font-weight:700;font-size:28px;fill:#15181d}
-.sim{max-width:1100px;margin:14px auto 0;color:#fff;font-weight:600;display:flex;gap:10px;align-items:center;font-size:15px}
-.sim span{background:#fff;color:var(--red);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
-@media(max-width:600px){.pass{grid-template-columns:1fr}.stub{border-left:0;border-top:2px dashed #d5d7db;flex-direction:row;gap:16px}.stub::before,.stub::after{top:-13px;left:auto;bottom:auto}.stub::before{left:-12px}.stub::after{right:-12px}.ring{width:90px;height:90px}.main{padding:18px}}
+.pct{font-family:Outfit,sans-serif;font-weight:700;font-size:30px;fill:#15181d}
+@media(max-width:520px){.stub{padding:10px 12px}.ring{width:60px;height:60px}.main{padding:12px 14px}}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .in{display:flex;gap:6px;padding:8px max(5vw,16px) 0}
+.tab{flex:1;min-height:48px;border:0;background:none;border-bottom:3px solid transparent;font-family:Outfit,sans-serif;font-weight:600;font-size:18px;cursor:pointer;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.tab small{font:600 12px Inter,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}
 </style>
 <header class="top">
-  <div class="brand"><img src="icon-192.png" alt="" width="34" height="34" style="border-radius:9px;border:2px solid #fff">Kalkış</div>
-  <div class="pass">
-    <div class="main">
-      <div class="lbl">Yolcu: Jalila · Uçuş günü</div>
-      <div class="route">
-        <span class="city" id="fromCity">Berlin</span>
-        <span class="plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d7141a" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5v5.5l-2 1.5V23l3.5-1 3.5 1v-1.5l-2-1.5V13z" transform="rotate(90 12 12)"/></svg></span>
-        <span class="city" id="toCity">Türkiye</span>
+  <div class="in">
+    <div class="brand"><img src="icon-192.png" alt="" width="30" height="30">Kalkış</div>
+    <div class="pass">
+      <div class="main">
+        <div class="route"><span id="fromCity">Berlin</span><span class="dash"></span><span id="toCity">Türkiye</span></div>
+        <div class="meta">
+          <div><span class="lbl">Kalkışa kalan</span><b id="days">–</b></div>
+          <div><span class="lbl">Kalkış</span><b id="depTxt">–</b></div>
+        </div>
       </div>
-      <div class="meta">
-        <div><span class="lbl" id="depLbl">Kalkış</span><b id="depTxt">Çarşamba, 9 Aralık</b></div>
-        <div><span class="lbl">Kalkışa kalan</span><b id="days">–</b></div>
-        <div><span class="lbl" id="arrLbl">Varış</span><b id="arrTxt">–</b></div>
-        <div><span class="lbl">Kalan iş</span><b id="left">–</b></div>
+      <div class="stub">
+        <svg class="ring" viewBox="0 0 120 120" aria-label="Jalila'nın hazırlığı">
+          <circle class="bgc" cx="60" cy="60" r="48"/>
+          <circle class="fg" id="arc" cx="60" cy="60" r="48" transform="rotate(-90 60 60)" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+          <text class="pct" id="pct" x="60" y="70" text-anchor="middle">0%</text>
+        </svg>
+        <div class="lbl">hazır</div>
       </div>
-    </div>
-    <div class="stub">
-      <svg class="ring" viewBox="0 0 120 120" aria-label="İlerleme">
-        <circle class="bgc" cx="60" cy="60" r="48"/>
-        <circle class="fg" id="arc" cx="60" cy="60" r="48" transform="rotate(-90 60 60)" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
-        <text class="pct" id="pct" x="60" y="70" text-anchor="middle">0%</text>
-      </svg>
-      <div class="lbl" id="count">0 / 0 hazır</div>
     </div>
   </div>
-  <div class="sim"><span>Unutma</span> SIM kart çantada mı?</div>
 </header>
+<nav class="tabs" role="tablist">
+  <div class="in">
+    <button class="tab" role="tab" data-tab="ucus" id="t-ucus">Uçuş</button>
+    <button class="tab" role="tab" data-tab="jalila" id="t-jalila">Jalila <small id="c-jalila">0/0</small></button>
+    <button class="tab" role="tab" data-tab="eray" id="t-eray">Eray <small id="c-eray">0/0</small></button>
+  </div>
+</nav>
 
 <style>
-.wrap{max-width:1100px;margin:-36px auto 0;padding:0 max(5vw,16px) 48px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(5vw,16px) 48px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 @media(max-width:760px){.grid{grid-template-columns:1fr}}
-.tag{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 12px;position:relative}
-.tag h2{margin:0 0 2px;font-size:22px;font-weight:600;display:flex;align-items:center;gap:10px}
-.hole{width:14px;height:14px;border-radius:50%;border:3px solid var(--teal);flex:none}
-.sub{font-size:13px;color:var(--mute);margin:0 0 8px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px}
+.card h2{margin:0 0 6px;font-size:21px;font-weight:600;display:flex;align-items:center;gap:10px}
+.card h2 .x{margin-left:auto}
+.hole{width:13px;height:13px;border-radius:50%;border:3px solid var(--teal);flex:none}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}
 li:first-child{border-top:0}
-.chk{flex:1;display:flex;align-items:center;gap:14px;min-height:52px;padding:6px 2px;background:none;border:0;text-align:left;cursor:pointer;font-size:17px}
-.box{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);flex:none;display:grid;place-items:center;transition:background .15s}
+.chk{flex:1;display:flex;align-items:center;gap:14px;min-height:50px;padding:6px 2px;background:none;border:0;text-align:left;cursor:pointer;font-size:17px}
+.box{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);flex:none;display:grid;place-items:center}
 .box svg{width:18px;height:18px;opacity:0}
 .on .box{background:var(--teal);border-color:var(--teal)}
 .on .box svg{opacity:1}
 .on .t{color:var(--done);text-decoration:line-through}
 .note{display:block;font-size:13px;color:var(--mute)}
 .star .t{font-weight:600}
-.star .t::after{content:"Unutma";margin-left:8px;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:99px;padding:1px 8px;vertical-align:2px;text-decoration:none;display:inline-block}
-.del{width:44px;height:44px;border:0;background:none;color:var(--mute);border-radius:10px;cursor:pointer;font-size:20px;opacity:.55}
-.del:hover,.del:focus-visible{opacity:1;background:var(--line)}
+.star .t::after{content:"Unutma";margin-left:8px;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:99px;padding:1px 8px;vertical-align:2px;display:inline-block}
+.x{width:44px;height:44px;border:0;background:none;color:var(--mute);border-radius:10px;cursor:pointer;font-size:20px;opacity:.55;flex:none}
+.x:hover,.x:focus-visible{opacity:1;background:var(--line)}
 .add{display:flex;gap:8px;margin-top:8px}
-.add input{flex:1;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.add input,.frm input,.frm select{flex:1;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
 .add button{min-width:44px;min-height:44px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-size:22px;cursor:pointer}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;color:var(--mute);font-size:13px}
-.reset{border:1px solid var(--line);background:none;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.newg{border-style:dashed;background:none}
+.empty{padding:12px 2px;color:var(--mute);font-size:14px}
+.foot{display:flex;justify-content:flex-end;margin-top:18px}
+.ghost{border:1px solid var(--line);background:none;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px;font-size:14px}
+.frm{display:grid;gap:10px;margin-top:4px}
+.frm label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.g{background:none;border:1px solid var(--line);color:var(--ink)}
+.big{font-size:clamp(24px,3.6vw,32px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.small{font-size:13px;color:var(--mute);margin:4px 0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:4px 0 10px;font-size:15px}
+.kv dt{color:var(--mute);font-size:13px;padding-top:2px}.kv dd{margin:0;font-weight:500}
+.who{font-family:Outfit,sans-serif;font-weight:600;font-size:17px;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.who:first-of-type{border-top:0;padding-top:0;margin-top:4px}
+.ci .chk{font-size:19px;font-weight:600}
+.alert{background:var(--red);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-weight:600}
+.status{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;color:var(--mute)}
+.status:empty{display:none}
+details summary{cursor:pointer;color:var(--teal);font-size:14px;padding:6px 0}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 </style>
 <main class="wrap">
   <div class="status" id="status">Liste yükleniyor…</div>
   <div class="alert" id="alert" hidden></div>
-  <style>
-  .plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px;align-items:start}
-  @media(max-width:760px){.plan{grid-template-columns:1fr}}
-  .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:6px 0 10px;font-size:15px}
-  .kv dt{color:var(--mute);font-size:13px;padding-top:2px}.kv dd{margin:0;font-weight:500}
-  .frm{display:grid;gap:10px;margin-top:6px}
-  .frm label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-  .frm input,.frm select{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
-  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;font-size:15px}
-  .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
-  .big{font-size:clamp(26px,4vw,34px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-  .small{font-size:13px;color:var(--mute);margin:4px 0}
-  .alert{background:var(--red);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-weight:600}
-  </style>
-  <div class="plan">
-    <section class="tag" id="flight">
-      <h2><span class="hole"></span>Uçak bileti</h2>
-      <p class="sub">Uçuş bilgileri ikinizde de görünür</p>
-      <div id="flightView"></div>
-      <form class="frm" id="flightForm" hidden>
-        <label>Havayolu ve uçuş no<input id="f_no" maxlength="40" placeholder="ör. TK 1724"></label>
-        <div class="two">
-          <label>Kalkış havalimanı<select id="f_from"></select></label>
-          <label>Varış havalimanı<select id="f_to"></select></label>
+
+  <section id="p-ucus" role="tabpanel" hidden>
+    <div class="grid">
+      <div>
+        <div class="card" id="flight">
+          <h2><span class="hole"></span>Uçuş</h2>
+          <div id="flightView"></div>
+          <form class="frm" id="flightForm" hidden>
+            <div class="two">
+              <label>Uçuş numarası<input id="f_no" maxlength="40" placeholder="ör. TK 1724" autocapitalize="characters"></label>
+              <label>Tarih<input id="f_date" type="date"></label>
+            </div>
+            <div class="two">
+              <label>Nereden<select id="f_from"></select></label>
+              <label>Nereye<select id="f_to"></select></label>
+            </div>
+            <details id="f_more">
+              <summary>Saatler</summary>
+              <div class="two">
+                <label>Kalkış (Berlin saati)<input id="f_dep" type="time"></label>
+                <label>İniş (Türkiye saati)<input id="f_arr" type="time"></label>
+              </div>
+            </details>
+            <div class="btns"><button class="btn" type="submit">Kaydet</button><button class="btn g" type="button" id="f_cancel">Vazgeç</button></div>
+          </form>
         </div>
-        <div class="two">
-          <label>Kalkış (Berlin saati)<input id="f_dep" type="datetime-local"></label>
-          <label>Varış (Türkiye saati)<input id="f_arr" type="datetime-local"></label>
+        <div class="card ci" style="margin-top:16px">
+          <h2><span class="hole"></span>Check-in</h2>
+          <ul><li><button class="chk" id="ciBtn" aria-pressed="false"><span class="box"></span><span><span class="t">Check-in yaptın mı?</span><span class="note" id="ciNote">Genelde kalkıştan 24 saat önce açılır</span></span></button></li></ul>
         </div>
-        <label>Terminal / not<input id="f_note" maxlength="80" placeholder="ör. Terminal 1, bagaj 23 kg"></label>
-        <div class="btns"><button class="btn" type="submit">Kaydet</button><button class="btn ghost" type="button" id="f_cancel">Vazgeç</button></div>
-      </form>
-    </section>
-    <section class="tag" id="trans">
-      <h2><span class="hole"></span>Havalimanına ulaşım</h2>
-      <p class="sub">Ev adresi sadece bu cihazda saklanır</p>
-      <div class="frm">
-        <label>Ev adresi<input id="t_addr" maxlength="160" placeholder="Sokak, numara, posta kodu, şehir" autocomplete="street-address"></label>
-        <label>Evden havalimanına yolculuk (dakika)<input id="t_min" type="number" min="10" max="300" step="5" value="60"></label>
       </div>
-      <div id="transView"></div>
-    </section>
-  </div>
-  <div class="grid" id="grid"></div>
-  <div class="foot">
-    <span>Ortak liste: Jalila ve Eray’ın yaptığı her değişiklik anında ikinize de görünür.</span>
-    <button class="reset" id="reset">Tüm işaretleri kaldır</button>
-  </div>
+      <div class="card">
+        <h2><span class="hole"></span>Havalimanına ulaşım</h2>
+        <p class="small">Adresler sadece girildiği cihazda saklanır.</p>
+        <div id="trans"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="p-jalila" role="tabpanel" hidden>
+    <div class="grid" id="g-jalila"></div>
+    <div class="foot"><button class="ghost" data-reset="jalila">Bu sekmedeki işaretleri kaldır</button></div>
+  </section>
+
+  <section id="p-eray" role="tabpanel" hidden>
+    <div class="grid" id="g-eray"></div>
+    <div class="foot"><button class="ghost" data-reset="eray">Bu sekmedeki işaretleri kaldır</button></div>
+  </section>
 </main>
 
-<style>.status{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;color:var(--mute)}.status:empty{display:none}.by{font-size:12px;color:var(--teal);margin-left:6px}</style>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {initializeFirestore,persistentLocalCache,collection,doc,addDoc,updateDoc,deleteDoc,setDoc,onSnapshot,query,orderBy} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const app=initializeApp({apiKey:"AIzaSyCy-q9HkLHXMS8kz9fXRZ4FP6qlSSCkHpc",authDomain:"kalkis-ca952.firebaseapp.com",projectId:"kalkis-ca952",storageBucket:"kalkis-ca952.firebasestorage.app",messagingSenderId:"96885365654",appId:"1:96885365654:web:4751fc88640b97a6dedbb7"});
 let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache()})}catch(e){fs=initializeFirestore(app,{})}
-const col=collection(fs,'lists','kalkis-w61g7hs7umy5a0sf17n6','items');
-const GROUPS=[
- {id:'yanina',h:'Yanına al',s:'Belgeler ve para'},
- {id:'canta',h:'Çantalar',s:'Hazırlanacak'},
- {id:'elek',h:'Elektronik',s:'Sırt çantasına'},
- {id:'eray',h:'Eray’ın eşyaları',s:'Eray kendi listesini buraya ekleyebilir'},
- {id:'gotur',h:'Götürülecekler',s:'Evden ve kilerden'},
- {id:'ben',h:'Kendim için',s:'Gitmeden önce'},
- {id:'ev',h:'Ev',s:'Çıkmadan önce'}
-];
+const LIST='kalkis-w61g7hs7umy5a0sf17n6';
+const itemsCol=collection(fs,'lists',LIST,'items'),groupsCol=collection(fs,'lists',LIST,'groups'),tripRef=doc(fs,'lists',LIST,'meta','trip');
+const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tick='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const grid=document.getElementById('grid'),st=document.getElementById('status');
-let items=[],loaded=false;
-const say=t=>{st.textContent=t};
-function render(){
-  grid.innerHTML=GROUPS.map(g=>{const list=items.filter(i=>i.g===g.id);
-  return `<section class="tag"><h2><span class="hole"></span>${esc(g.h)}</h2><p class="sub">${esc(g.s)}</p><ul>${list.length?list.map(it=>`<li><button class="chk${it.d?' on':''}${it.star?' star':''}" data-id="${esc(it.id)}" aria-pressed="${!!it.d}"><span class="box">${tick}</span><span><span class="t">${esc(it.t)}</span>${it.n?`<span class="note">${esc(it.n)}</span>`:''}</span></button><button class="del" data-x="${esc(it.id)}" aria-label="Sil">×</button></li>`).join(''):`<li><span class="note" style="padding:12px 2px">Henüz madde yok</span></li>`}</ul><form class="add" data-g="${g.id}"><input id="add-${g.id}" placeholder="Madde ekle" aria-label="${esc(g.h)} listesine ekle" maxlength="200"><button aria-label="Ekle">+</button></form></section>`}).join('');
-  stats();
+const TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const say=t=>{$('status').textContent=t};
+const fail=()=>say('Değişiklik kaydedilemedi. İnternet bağlantını kontrol et.');
+let items=[],groups=[],trip=null,loaded=false;
+
+/* ---- Sekmeler ---- */
+const TABS=['ucus','jalila','eray'];
+let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'jalila';
+function showTab(t){tab=t;for(const x of TABS){$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)}if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))showTab(h)});
+showTab(tab);
+
+/* ---- Listeler ---- */
+const tabOf=gid=>groups.find(g=>g.id===gid)?.tab;
+function renderPerson(t){
+  const gs=groups.filter(g=>g.tab===t);
+  $('g-'+t).innerHTML=gs.map(g=>{const list=items.filter(i=>i.g===g.id);
+    return `<div class="card"><h2><span class="hole"></span>${esc(g.h)}${list.length?'':`<button class="x" data-dg="${esc(g.id)}" aria-label="Başlığı sil">×</button>`}</h2><ul>${list.length?list.map(it=>`<li><button class="chk${it.d?' on':''}${it.star?' star':''}" data-id="${esc(it.id)}" aria-pressed="${!!it.d}"><span class="box">${TICK}</span><span><span class="t">${esc(it.t)}</span>${it.n?`<span class="note">${esc(it.n)}</span>`:''}</span></button><button class="x" data-x="${esc(it.id)}" aria-label="Sil">×</button></li>`).join(''):`<li class="empty">Henüz madde yok</li>`}</ul><form class="add" data-g="${esc(g.id)}"><input id="add-${esc(g.id)}" placeholder="Madde ekle" aria-label="${esc(g.h)} listesine ekle" maxlength="200"><button aria-label="Ekle">+</button></form></div>`}).join('')
+  +`<div class="card newg"><h2><span class="hole"></span>Yeni başlık</h2><form class="add" data-newg="${t}"><input id="newg-${t}" placeholder="ör. Hediyeler" aria-label="Yeni başlık adı" maxlength="60"><button aria-label="Başlık ekle">+</button></form></div>`;
 }
-function stats(){
-  const done=items.filter(i=>i.d).length,tot=items.length,p=tot?Math.round(done/tot*100):0;
-  document.getElementById('pct').textContent=p+'%';
-  document.getElementById('arc').setAttribute('stroke-dashoffset',(301.6*(1-p/100)).toFixed(1));
-  document.getElementById('count').textContent=done+' / '+tot+' hazır';
-  document.getElementById('left').textContent=(tot-done)+' madde';
+function counts(t){const ids=new Set(groups.filter(g=>g.tab===t).map(g=>g.id));const l=items.filter(i=>ids.has(i.g));return [l.filter(i=>i.d).length,l.length]}
+function render(){
+  renderPerson('jalila');renderPerson('eray');
+  const [jd,jt]=counts('jalila'),[ed,et]=counts('eray');
+  $('c-jalila').textContent=jd+'/'+jt;$('c-eray').textContent=ed+'/'+et;
+  const p=jt?Math.round(jd/jt*100):0;
+  $('pct').textContent=p+'%';$('arc').setAttribute('stroke-dashoffset',(301.6*(1-p/100)).toFixed(1));
   tickClock();
 }
-const fail=()=>say('Değişiklik kaydedilemedi. İnternet bağlantını kontrol et.');
-grid.addEventListener('click',e=>{
-  const c=e.target.closest('.chk');
-  if(c){const it=items.find(i=>i.id===c.dataset.id);if(!it)return;const v=!it.d;c.classList.toggle('on',v);updateDoc(doc(col,it.id),{d:v}).catch(fail);return}
-  const x=e.target.closest('.del');
-  if(x){deleteDoc(doc(col,x.dataset.x)).catch(fail)}
+document.querySelector('main').addEventListener('click',e=>{
+  const c=e.target.closest('.chk[data-id]');
+  if(c){const it=items.find(i=>i.id===c.dataset.id);if(!it)return;const v=!it.d;c.classList.toggle('on',v);updateDoc(doc(itemsCol,it.id),{d:v}).catch(fail);return}
+  const x=e.target.closest('[data-x]');if(x){deleteDoc(doc(itemsCol,x.dataset.x)).catch(fail);return}
+  const dg=e.target.closest('[data-dg]');if(dg){if(!items.some(i=>i.g===dg.dataset.dg))deleteDoc(doc(groupsCol,dg.dataset.dg)).catch(fail);return}
+  const rs=e.target.closest('[data-reset]');if(rs){(async()=>{const ids=new Set(groups.filter(g=>g.tab===rs.dataset.reset).map(g=>g.id));for(const it of items.filter(i=>i.d&&ids.has(i.g))){try{await updateDoc(doc(itemsCol,it.id),{d:false})}catch(err){fail();break}}})()}
 });
-grid.addEventListener('submit',e=>{
-  e.preventDefault();
-  const f=e.target,inp=f.querySelector('input'),v=inp.value.trim();
-  if(!v)return;inp.value='';
-  addDoc(col,{g:f.dataset.g,t:v.slice(0,200),d:false,o:Date.now()}).catch(fail);
-  setTimeout(()=>{const a=document.getElementById('add-'+f.dataset.g);if(a)a.focus()},50);
-});
-document.getElementById('reset').addEventListener('click',async()=>{
-  for(const it of items.filter(i=>i.d)){try{await updateDoc(doc(col,it.id),{d:false})}catch(e){fail();break}}
+document.querySelector('main').addEventListener('submit',e=>{
+  const f=e.target;
+  if(f.dataset.g){e.preventDefault();const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;inp.value='';
+    addDoc(itemsCol,{g:f.dataset.g,t:v.slice(0,200),d:false,o:Date.now()}).catch(fail);
+    setTimeout(()=>{const a=$('add-'+f.dataset.g);if(a)a.focus()},60)}
+  else if(f.dataset.newg){e.preventDefault();const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;inp.value='';
+    addDoc(groupsCol,{tab:f.dataset.newg,h:v.slice(0,60),o:Date.now()}).catch(fail)}
 });
 
-/* ---- Uçuş, geri sayım, hatırlatıcı, ulaşım ---- */
-const LIST='kalkis-w61g7hs7umy5a0sf17n6';
-const tripRef=doc(fs,'lists',LIST,'meta','trip');
+/* ---- Uçuş ve saatler ---- */
 const AIR={BER:['Berlin','Berlin Brandenburg Havalimanı','Berlin Brandenburg Airport BER','Europe/Berlin'],HAM:['Hamburg','Hamburg Havalimanı','Hamburg Airport','Europe/Berlin'],FRA:['Frankfurt','Frankfurt Havalimanı','Frankfurt Airport','Europe/Berlin'],MUC:['Münih','Münih Havalimanı','Munich Airport','Europe/Berlin'],DUS:['Düsseldorf','Düsseldorf Havalimanı','Düsseldorf Airport','Europe/Berlin'],
-IST:['İstanbul','İstanbul Havalimanı','Istanbul Airport','Europe/Istanbul'],SAW:['İstanbul','Sabiha Gökçen','Sabiha Gökçen Airport','Europe/Istanbul'],ESB:['Ankara','Esenboğa','Esenboğa Airport','Europe/Istanbul'],ADB:['İzmir','Adnan Menderes','Izmir Adnan Menderes Airport','Europe/Istanbul'],AYT:['Antalya','Antalya Havalimanı','Antalya Airport','Europe/Istanbul'],DLM:['Dalaman','Dalaman Havalimanı','Dalaman Airport','Europe/Istanbul'],BJV:['Bodrum','Milas-Bodrum','Milas-Bodrum Airport','Europe/Istanbul'],TZX:['Trabzon','Trabzon Havalimanı','Trabzon Airport','Europe/Istanbul'],ADA:['Adana','Adana Havalimanı','Adana Airport','Europe/Istanbul'],GZT:['Gaziantep','Gaziantep Havalimanı','Gaziantep Airport','Europe/Istanbul'],KYA:['Konya','Konya Havalimanı','Konya Airport','Europe/Istanbul'],ASR:['Kayseri','Kayseri Havalimanı','Kayseri Airport','Europe/Istanbul']};
+IST:['İstanbul','İstanbul Havalimanı','Istanbul Airport','Europe/Istanbul'],SAW:['İstanbul','Sabiha Gökçen Havalimanı','Sabiha Gökçen Airport','Europe/Istanbul'],ESB:['Ankara','Esenboğa Havalimanı','Esenboğa Airport','Europe/Istanbul'],ADB:['İzmir','Adnan Menderes Havalimanı','Izmir Adnan Menderes Airport','Europe/Istanbul'],AYT:['Antalya','Antalya Havalimanı','Antalya Airport','Europe/Istanbul'],DLM:['Dalaman','Dalaman Havalimanı','Dalaman Airport','Europe/Istanbul'],BJV:['Bodrum','Milas-Bodrum Havalimanı','Milas-Bodrum Airport','Europe/Istanbul'],TZX:['Trabzon','Trabzon Havalimanı','Trabzon Airport','Europe/Istanbul'],ADA:['Adana','Adana Havalimanı','Adana Airport','Europe/Istanbul'],GZT:['Gaziantep','Gaziantep Havalimanı','Gaziantep Airport','Europe/Istanbul'],KYA:['Konya','Konya Havalimanı','Konya Airport','Europe/Istanbul'],ASR:['Kayseri','Kayseri Havalimanı','Kayseri Airport','Europe/Istanbul']};
 const FROMS=['BER','HAM','FRA','MUC','DUS'],TOS=['IST','SAW','ESB','ADB','AYT','DLM','BJV','TZX','ADA','GZT','KYA','ASR'];
-const $=id=>document.getElementById(id);
-$('f_from').innerHTML=FROMS.map(c=>`<option value="${c}">${c} · ${AIR[c][1]}</option>`).join('');
+$('f_from').innerHTML=FROMS.map(c=>`<option value="${c}">${c} · ${AIR[c][0]}</option>`).join('');
 $('f_to').innerHTML=TOS.map(c=>`<option value="${c}">${c} · ${AIR[c][1]}</option>`).join('');
-let trip=null;
 function offsetMs(ms,tz){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-ms}
-function zoned(local,tz){if(!local)return null;const m=local.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);if(!m)return null;const g=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]);let t=g-offsetMs(g,tz);t=g-offsetMs(t,tz);return t}
-const fmt=(ms,tz)=>new Intl.DateTimeFormat('tr-TR',{timeZone:tz,weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(ms));
-const hm=(ms,tz)=>new Intl.DateTimeFormat('tr-TR',{timeZone:tz,hour:'2-digit',minute:'2-digit'}).format(new Date(ms));
-function dur(ms){if(ms<=0)return null;const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d} g ${h} sa ${mi} dk`:h?`${h} sa ${mi} dk`:`${mi} dk`}
-function depMs(){return trip?zoned(trip.dep,AIR[trip.from]?.[3]||'Europe/Berlin'):null}
-function arrMs(){return trip?zoned(trip.arr,AIR[trip.to]?.[3]||'Europe/Istanbul'):null}
+function zoned(local,tz){const m=(local||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);if(!m)return null;const g=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]);let t=g-offsetMs(g,tz);t=g-offsetMs(t,tz);return t}
+const fmt=(ms,tz,o)=>new Intl.DateTimeFormat('tr-TR',Object.assign({timeZone:tz},o)).format(new Date(ms));
+const hm=(ms,tz)=>fmt(ms,tz,{hour:'2-digit',minute:'2-digit'});
+const day=(ms,tz)=>fmt(ms,tz,{weekday:'short',day:'numeric',month:'short'});
+function dur(ms){if(ms<=0)return null;const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d} g ${h} sa`:h?`${h} sa ${mi} dk`:`${mi} dk`}
+const F=()=>AIR[trip?.from]||AIR.BER,T=()=>AIR[trip?.to]||AIR.IST;
+function depMs(){return trip?.dep?zoned(trip.dep,F()[3]):null}
+function arrMs(){if(!trip?.arr)return null;let a=zoned(trip.arr,T()[3]);const d=depMs();if(d&&a<d)a+=864e5;return a}
 function tickClock(){
   const now=Date.now(),dm=depMs(),am=arrMs();
-  if(!dm){$('days').textContent='Bileti ekle';return}
-  const left=dur(dm-now);
-  $('days').textContent=left||(am&&am>now?'Uçuştasın':'İyi tatiller');
-  const al=$('alert'),open=items.filter(i=>!i.d).length;
-  if(dm-now>0&&dm-now<864e5&&open>0){al.hidden=false;al.textContent=`Kalkışa ${left} kaldı. ${open} madde hâlâ hazır değil. Her şey hazır mı?`}else al.hidden=true;
-  const fv=$('cdArr');if(fv)fv.textContent=am?(dur(am-now)||'İndin'):'–';
-  const fd=$('cdDep');if(fd)fd.textContent=left||'Kalktı';
+  $('fromCity').textContent=F()[0];$('toCity').textContent=T()[0];
+  if(dm){$('days').textContent=dur(dm-now)||(am&&am>now?'Uçuştasın':'İyi tatiller');$('depTxt').textContent=day(dm,F()[3])+' '+hm(dm,F()[3])}
+  else if(trip?.date){$('days').textContent='Saat bekleniyor';$('depTxt').textContent=fmt(Date.parse(trip.date+'T12:00:00Z'),'UTC',{weekday:'short',day:'numeric',month:'short'})}
+  else{$('days').textContent='Uçuşu ekle';$('depTxt').textContent='–'}
+  const cd=$('cdDep');if(cd)cd.textContent=dm?(dur(dm-now)||'Kalktı'):'–';
+  const ca=$('cdArr');if(ca)ca.textContent=am?(dur(am-now)||'İndi'):'–';
+  const ids=new Set(groups.filter(g=>g.tab==='jalila').map(g=>g.id)),open=items.filter(i=>!i.d&&ids.has(i.g)).length,al=$('alert');
+  if(dm&&dm-now>0&&dm-now<864e5&&(open>0||!trip.checkin)){al.hidden=false;al.textContent=`Kalkışa ${dur(dm-now)} kaldı.`+(trip.checkin?'':' Check-in yaptın mı?')+(open?` ${open} madde hâlâ hazır değil.`:'')}else al.hidden=true;
 }
 function renderTrip(){
   const v=$('flightView');
-  if(!trip||!trip.dep){v.innerHTML=`<p class="small">Henüz uçuş bilgisi yok.</p><div class="btns"><button class="btn" id="f_edit">Bileti ekle</button></div>`;}
-  else{const F=AIR[trip.from]||AIR.BER,T=AIR[trip.to]||AIR.IST,dm=depMs(),am=arrMs();
-    v.innerHTML=`<dl class="kv"><dt>Uçuş</dt><dd>${esc(trip.no||'–')}</dd><dt>Kalkış</dt><dd>${esc(trip.from)} · ${dm?esc(fmt(dm,F[3])):'–'} <span class="small">(Berlin saati)</span></dd><dt>Varış</dt><dd>${esc(trip.to)} · ${am?esc(fmt(am,T[3])):'–'} <span class="small">(Türkiye saati)</span></dd>${trip.note?`<dt>Not</dt><dd>${esc(trip.note)}</dd>`:''}</dl>
-    <div class="two"><div><div class="small">Kalkışa</div><div class="big" id="cdDep">–</div></div><div><div class="small">İnişe</div><div class="big" id="cdArr">–</div></div></div>
-    <div class="btns" style="margin-top:12px"><button class="btn" id="f_ics">Takvime hatırlatıcı ekle</button><button class="btn ghost" id="f_edit">Düzenle</button></div>
-    <p class="small">Takvim seni kalkıştan 1 gün ve 3 saat önce “Her şey hazır mı?” diye uyarır.</p>`;
-    $('fromCity').textContent=F[0];$('toCity').textContent=T[0];
-    $('depTxt').textContent=dm?fmt(dm,F[3]):'–';$('arrTxt').textContent=am?hm(am,T[3])+' (TR)':'–';}
+  if(!trip||(!trip.no&&!trip.date)){v.innerHTML=`<p class="small">Uçuş numarasını ve tarihi gir.</p><div class="btns"><button class="btn" id="f_edit">Uçuşu ekle</button></div>`}
+  else{const dm=depMs(),am=arrMs();
+    v.innerHTML=`<dl class="kv"><dt>Uçuş</dt><dd>${esc(trip.no||'–')} · ${esc(trip.from)} → ${esc(trip.to)}</dd><dt>Kalkış</dt><dd>${dm?esc(day(dm,F()[3])+', '+hm(dm,F()[3]))+' <span class="small">Berlin</span>':'Saat bekleniyor'}</dd><dt>İniş</dt><dd>${am?esc(day(am,T()[3])+', '+hm(am,T()[3]))+' <span class="small">Türkiye</span>':'Saat bekleniyor'}</dd></dl>
+    ${dm?`<div class="two"><div><div class="small">Kalkışa</div><div class="big" id="cdDep">–</div></div><div><div class="small">İnişe</div><div class="big" id="cdArr">–</div></div></div>`:''}
+    <div class="btns">${dm?'<button class="btn" id="f_ics">Takvime hatırlatıcı ekle</button>':''}<button class="btn g" id="f_edit">Düzenle</button></div>
+    ${dm?'<p class="small">Takvim 1 gün ve 3 saat önce “Check-in yaptın mı? Her şey hazır mı?” diye hatırlatır.</p>':''}`}
   $('f_edit').onclick=openForm;const ic=$('f_ics');if(ic)ic.onclick=ics;
+  const ci=$('ciBtn');ci.classList.toggle('on',!!trip?.checkin);ci.setAttribute('aria-pressed',!!trip?.checkin);ci.querySelector('.box').innerHTML=TICK;
+  const dm=depMs();$('ciNote').textContent=trip?.checkin?'Tamam, check-in yapıldı.':dm?`Check-in genelde ${day(dm-864e5,F()[3])} ${hm(dm-864e5,F()[3])} civarı açılır`:'Genelde kalkıştan 24 saat önce açılır';
   renderTrans();tickClock();
 }
-function openForm(){$('f_no').value=trip?.no||'';$('f_from').value=trip?.from||'BER';$('f_to').value=trip?.to||'IST';$('f_dep').value=trip?.dep||'';$('f_arr').value=trip?.arr||'';$('f_note').value=trip?.note||'';$('flightForm').hidden=false;$('flightView').hidden=true}
+function openForm(){$('f_no').value=trip?.no||'';$('f_date').value=trip?.date||'';$('f_from').value=trip?.from||'BER';$('f_to').value=trip?.to||'IST';$('f_dep').value=(trip?.dep||'').slice(11,16);$('f_arr').value=(trip?.arr||'').slice(11,16);$('flightForm').hidden=false;$('flightView').hidden=true}
 function closeForm(){$('flightForm').hidden=true;$('flightView').hidden=false}
 $('f_cancel').onclick=closeForm;
 $('flightForm').addEventListener('submit',e=>{e.preventDefault();
-  const d={no:$('f_no').value.trim().slice(0,40),from:$('f_from').value,to:$('f_to').value,dep:$('f_dep').value,arr:$('f_arr').value,note:$('f_note').value.trim().slice(0,80)};
-  if(!d.dep){$('f_dep').focus();return}
+  const date=$('f_date').value;if(!date){$('f_date').focus();return}
+  const dt=$('f_dep').value,at=$('f_arr').value;
+  const d={no:$('f_no').value.trim().toUpperCase().slice(0,40),date,from:$('f_from').value,to:$('f_to').value,dep:dt?date+'T'+dt:'',arr:at?date+'T'+at:'',note:'',checkin:!!trip?.checkin};
   trip=d;renderTrip();closeForm();setDoc(tripRef,d).catch(fail)});
-onSnapshot(tripRef,s=>{trip=s.exists()?s.data():null;if($('flightForm').hidden)renderTrip()},()=>{});
+$('ciBtn').onclick=()=>{const v=!trip?.checkin;trip=Object.assign({no:'',date:'',from:'BER',to:'IST',dep:'',arr:'',note:''},trip||{},{checkin:v});renderTrip();setDoc(tripRef,trip).catch(fail)};
 function ics(){
   const dm=depMs();if(!dm)return;const am=arrMs()||dm+3*36e5;
   const z=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-  const open=items.filter(i=>!i.d).length,url=location.href.split('#')[0];
+  const url=location.href.split('#')[0]+'#jalila';
   const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kalkis//TR','BEGIN:VEVENT','UID:kalkis-'+dm+'@jalilaf.github.io','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(dm),'DTEND:'+z(am),
-  'SUMMARY:✈️ Uçuş '+(trip.no||'')+' '+trip.from+' → '+trip.to,'DESCRIPTION:Her şey hazır mı? Kalkış listesine bak: '+url,'URL:'+url,
-  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Yarın uçuyorsun. Her şey hazır mı? Pasaport, oturum kartı, SIM kart!','TRIGGER:-P1D','END:VALARM',
-  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Kalkışa 3 saat kaldı. Her şey hazır mı? Listeyi kontrol et.','TRIGGER:-PT3H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  'SUMMARY:Uçuş '+(trip.no||'')+' '+trip.from+' → '+trip.to,'DESCRIPTION:Check-in yaptın mı? Her şey hazır mı? '+url,'URL:'+url,
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Yarın uçuyorsun. Check-in yaptın mı? Her şey hazır mı?','TRIGGER:-P1D','END:VALARM',
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Kalkışa 3 saat kaldı. Pasaport, oturum kartı, SIM kart tamam mı?','TRIGGER:-PT3H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='kalkis-ucus.ics';document.body.appendChild(a);a.click();a.remove();
 }
-const LS='kalkis-ulasim';let tr={addr:'',min:60};try{Object.assign(tr,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
-$('t_addr').value=tr.addr;$('t_min').value=tr.min;
-const saveTr=()=>{tr.addr=$('t_addr').value.trim();tr.min=Math.max(10,Math.min(300,+$('t_min').value||60));try{localStorage.setItem(LS,JSON.stringify(tr))}catch(e){}renderTrans()};
-$('t_addr').addEventListener('change',saveTr);$('t_min').addEventListener('change',saveTr);
-function renderTrans(){
-  const v=$('transView'),code=trip?.from||'BER',A=AIR[code]||AIR.BER,dm=depMs();
-  let h='';
-  if(dm){const at=dm-2*36e5,lv=at-tr.min*6e4;h+=`<div class="two" style="margin-top:12px"><div><div class="small">Evden çıkış</div><div class="big">${esc(hm(lv,A[3]))}</div></div><div><div class="small">Havalimanında ol</div><div class="big">${esc(hm(at,A[3]))}</div></div></div><p class="small">Kalkıştan 2 saat önce havalimanında olacak şekilde, ${tr.min} dk yolculuk hesabıyla. ${esc(A[1])}.</p>`}
-  else h+=`<p class="small" style="margin-top:10px">Bileti eklersen evden çıkış saatini hesaplarım.</p>`;
-  const dest=encodeURIComponent(A[2]);
-  if(tr.addr){const o=encodeURIComponent(tr.addr);h+=`<div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${dest}&travelmode=transit" target="_blank" rel="noopener">Google Maps (toplu taşıma)</a><a class="btn ghost" href="https://maps.apple.com/?saddr=${o}&daddr=${dest}&dirflg=r" target="_blank" rel="noopener">Apple Haritalar</a><a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${dest}&travelmode=driving" target="_blank" rel="noopener">Araba / taksi</a></div>`}
-  else h+=`<p class="small">Adresini girince ${esc(A[1])} için yol tarifi butonları çıkar.</p>`;
-  v.innerHTML=h;
-}
-render();
-renderTrip();
-setInterval(tickClock,30000);
 
+/* ---- Ulaşım (adresler sadece bu cihazda) ---- */
+const LS='kalkis-ulasim2';let tr={j:'',jm:60,e:'',em:60};try{Object.assign(tr,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
+const saveTr=()=>{try{localStorage.setItem(LS,JSON.stringify(tr))}catch(e){}};
+function routeBtns(addr,dest){const o=encodeURIComponent(addr),d=encodeURIComponent(dest);
+  return `<div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}&travelmode=transit" target="_blank" rel="noopener">Google Maps</a><a class="btn g" href="https://maps.apple.com/?saddr=${o}&daddr=${d}&dirflg=r" target="_blank" rel="noopener">Apple Haritalar</a><a class="btn g" href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}&travelmode=driving" target="_blank" rel="noopener">Araba</a></div>`}
+function renderTrans(){
+  const dm=depMs(),am=arrMs(),A=F(),B=T();
+  let h=`<div class="who">Jalila → ${esc(A[1])}</div>
+  <div class="frm"><div class="two"><label>Jalila'nın adresi<input id="a_j" value="${esc(tr.j)}" maxlength="160" placeholder="Sokak, no, şehir"></label><label>Yol (dk)<input id="m_j" type="number" min="10" max="300" step="5" value="${tr.jm}"></label></div></div>`;
+  if(dm){const at=dm-2*36e5;h+=`<div class="two" style="margin-top:10px"><div><div class="small">Evden çık</div><div class="big">${esc(hm(at-tr.jm*6e4,A[3]))}</div></div><div><div class="small">Havalimanında ol</div><div class="big">${esc(hm(at,A[3]))}</div></div></div><p class="small">Kalkıştan 2 saat önce varmak için.</p>`}
+  if(tr.j)h+=routeBtns(tr.j,A[2]);
+  h+=`<div class="who">Eray → ${esc(B[1])}</div>
+  <div class="frm"><div class="two"><label>Eray'ın adresi<input id="a_e" value="${esc(tr.e)}" maxlength="160" placeholder="Sokak, no, şehir"></label><label>Yol (dk)<input id="m_e" type="number" min="10" max="300" step="5" value="${tr.em}"></label></div></div>`;
+  if(am){const out=am+45*6e4;h+=`<div class="two" style="margin-top:10px"><div><div class="small">Evden çık</div><div class="big">${esc(hm(out-tr.em*6e4,B[3]))}</div></div><div><div class="small">Çıkışta ol</div><div class="big">${esc(hm(out,B[3]))}</div></div></div><p class="small">İnişten sonra bagaj ve pasaport için yaklaşık 45 dk hesabıyla, Türkiye saati.</p>`}
+  if(tr.e)h+=routeBtns(tr.e,B[2]);
+  $('trans').innerHTML=h;
+  const bind=(id,k,num)=>$(id).addEventListener('change',ev=>{tr[k]=num?Math.max(10,Math.min(300,+ev.target.value||60)):ev.target.value.trim().slice(0,160);saveTr();renderTrans()});
+  bind('a_j','j');bind('m_j','jm',1);bind('a_e','e');bind('m_e','em',1);
+}
+
+/* ---- Canlı veri ---- */
+render();renderTrip();
 const timer=setTimeout(()=>{if(!loaded)say('Liste henüz yüklenemedi. İnternet bağlantını kontrol et.')},10000);
-onSnapshot(query(col,orderBy('o')),{includeMetadataChanges:false},snap=>{
-  items=snap.docs.map(d=>({id:d.id,...d.data()}));
-  if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);say('')}
-  render();
-},err=>{clearTimeout(timer);say('Listeye bağlanılamadı. Sayfayı yeniden aç.')});
+onSnapshot(query(groupsCol,orderBy('o')),snap=>{groups=snap.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+onSnapshot(query(itemsCol,orderBy('o')),snap=>{items=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);say('')}render()},()=>{clearTimeout(timer);say('Listeye bağlanılamadı. Sayfayı yeniden aç.')});
+onSnapshot(tripRef,s=>{trip=s.exists()?s.data():null;if($('flightForm').hidden)renderTrip()},()=>{});
+setInterval(tickClock,30000);
 </script>
 </body>
 </html>
