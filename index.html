@@ -18,10 +18,10 @@
 /* VOICE everyday, a shared pre-flight list for two people
    IDEA a boarding pass on top, tabs like ticket stubs below
    PICTURE the compact boarding pass: route, countdown, progress ring
-   COLOUR Turkish red band, white ground, ink, deep teal support
+   COLOUR Turkish red band, white ground, ink, anthracite support; weather tiles in sky colours
    TYPE Outfit + Inter
    LAYOUT pass, sticky tabs, one panel at a time; cards in two columns on iPad, one on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181d,#eef0f2);--mute:light-dark(#5d646e,#a3aab3);--red:#d7141a;--card:light-dark(#f6f6f4,#1c1f24);--line:light-dark(#e3e3df,#2c3037);--teal:light-dark(#0c6b6b,#5cc6c0);--done:light-dark(#9aa0a8,#6b717a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181d,#eef0f2);--mute:light-dark(#5d646e,#a3aab3);--red:#d7141a;--card:light-dark(#f6f6f4,#1c1f24);--line:light-dark(#e3e3df,#2c3037);--teal:light-dark(#2b2f36,#d9dde3);--on:light-dark(#ffffff,#15181d);--done:light-dark(#9aa0a8,#6b717a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -51,10 +51,10 @@ button{font:inherit;color:inherit}
 .ring circle{fill:none;stroke-width:12}
 .ring .bgc{stroke:#ececea}.ring .fg{stroke:var(--red);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
 .pct{font-family:Outfit,sans-serif;font-weight:700;font-size:30px;fill:#15181d}
-@media(max-width:520px){.stub{padding:10px 12px}.ring{width:60px;height:60px}.main{padding:12px 14px}}
+@media(max-width:520px){.tab{font-size:16px}.tab small{display:none}.stub{padding:10px 12px}.ring{width:60px;height:60px}.main{padding:12px 14px}}
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs .in{display:flex;gap:6px;padding:8px max(5vw,16px) 0}
-.tab{flex:1;min-height:48px;border:0;background:none;border-bottom:3px solid transparent;font-family:Outfit,sans-serif;font-weight:600;font-size:18px;cursor:pointer;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px}
+.tab{flex:1;min-height:48px;padding:0 4px;border:0;background:none;border-bottom:3px solid transparent;font-family:Outfit,sans-serif;font-weight:600;font-size:18px;cursor:pointer;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px}
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
 .tab small{font:600 12px Inter,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}
 </style>
@@ -85,6 +85,7 @@ button{font:inherit;color:inherit}
     <button class="tab" role="tab" data-tab="ucus" id="t-ucus">Uçuş</button>
     <button class="tab" role="tab" data-tab="jalila" id="t-jalila">Jalila <small id="c-jalila">0/0</small></button>
     <button class="tab" role="tab" data-tab="eray" id="t-eray">Eray <small id="c-eray">0/0</small></button>
+    <button class="tab" role="tab" data-tab="hava" id="t-hava">Hava</button>
   </div>
 </nav>
 
@@ -101,7 +102,7 @@ li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}
 li:first-child{border-top:0}
 .chk{flex:1;display:flex;align-items:center;gap:14px;min-height:50px;padding:6px 2px;background:none;border:0;text-align:left;cursor:pointer;font-size:17px}
 .box{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);flex:none;display:grid;place-items:center}
-.box svg{width:18px;height:18px;opacity:0}
+.box{color:var(--on)}.box svg{width:18px;height:18px;opacity:0}
 .on .box{background:var(--teal);border-color:var(--teal)}
 .on .box svg{opacity:1}
 .on .t{color:var(--done);text-decoration:line-through}
@@ -112,7 +113,7 @@ li:first-child{border-top:0}
 .x:hover,.x:focus-visible{opacity:1;background:var(--line)}
 .add{display:flex;gap:8px;margin-top:8px}
 .add input,.frm input,.frm select{flex:1;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
-.add button{min-width:44px;min-height:44px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-size:22px;cursor:pointer}
+.add button{min-width:44px;min-height:44px;border-radius:10px;border:0;background:var(--teal);color:var(--on);font-size:22px;cursor:pointer}
 .newg{border-style:dashed;background:none}
 .empty{padding:12px 2px;color:var(--mute);font-size:14px}
 .foot{display:flex;justify-content:flex-end;margin-top:18px}
@@ -121,7 +122,7 @@ li:first-child{border-top:0}
 .frm label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--teal);color:var(--on);font-weight:600;cursor:pointer;text-decoration:none;font-size:15px}
 .btn.g{background:none;border:1px solid var(--line);color:var(--ink)}
 .big{font-size:clamp(24px,3.6vw,32px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .small{font-size:13px;color:var(--mute);margin:4px 0}
@@ -133,7 +134,7 @@ li:first-child{border-top:0}
 .alert{background:var(--red);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-weight:600}
 .status{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;color:var(--mute)}
 .status:empty{display:none}
-details summary{cursor:pointer;color:var(--teal);font-size:14px;padding:6px 0}
+details summary{cursor:pointer;color:var(--ink);text-decoration:underline;font-size:14px;padding:6px 0}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 </style>
 <main class="wrap">
@@ -168,6 +169,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
         <div class="card ci" style="margin-top:16px">
           <h2><span class="hole"></span>Check-in</h2>
           <ul><li><button class="chk" id="ciBtn" aria-pressed="false"><span class="box"></span><span><span class="t">Check-in yaptın mı?</span><span class="note" id="ciNote">Genelde kalkıştan 24 saat önce açılır</span></span></button></li></ul>
+          <div class="btns" id="ciLinks"></div>
         </div>
       </div>
       <div class="card">
@@ -181,6 +183,30 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   <section id="p-jalila" role="tabpanel" hidden>
     <div class="grid" id="g-jalila"></div>
     <div class="foot"><button class="ghost" data-reset="jalila">Bu sekmedeki işaretleri kaldır</button></div>
+  </section>
+
+  <section id="p-hava" role="tabpanel" hidden>
+    <style>
+    .wx{border-radius:20px;overflow:hidden;margin-bottom:18px;border:1px solid var(--line)}
+    .wxh{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;color:#fff}
+    .wxh h2{margin:0;font-size:28px;font-weight:700}
+    .wxh .now{font-family:Outfit,sans-serif;font-size:clamp(44px,8vw,64px);font-weight:700;line-height:1}
+    .wxh .lbl2{font-size:15px;opacity:.92}
+    .wxh svg{width:88px;height:88px}
+    .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:12px;background:var(--card)}
+    .d{border-radius:14px;padding:10px 4px 12px;text-align:center;position:relative;font-variant-numeric:tabular-nums}
+    .d .dn{font-size:13px;font-weight:600}
+    .d svg{width:40px;height:40px;margin:4px auto 2px;display:block}
+    .d .tmax{font-family:Outfit,sans-serif;font-weight:700;font-size:20px}
+    .d .tmin{font-size:13px;opacity:.85}
+    .d .pr{font-size:12px;opacity:.9;margin-top:2px}
+    .d.fly{outline:3px solid var(--red);outline-offset:2px}
+    .d.fly::before{content:"✈ Uçuş";position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;white-space:nowrap}
+    @media(max-width:640px){.days{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}.wxh svg{width:64px;height:64px}}
+    .src{font-size:12px;color:var(--mute);margin-top:-8px}
+    </style>
+    <div id="wx"><p class="small">Hava durumu yükleniyor…</p></div>
+    <p class="src">Tahmin: Open-Meteo. Uçuş günü kırmızı çerçeveli.</p>
   </section>
 
   <section id="p-eray" role="tabpanel" hidden>
@@ -198,13 +224,13 @@ const LIST='kalkis-w61g7hs7umy5a0sf17n6';
 const itemsCol=collection(fs,'lists',LIST,'items'),groupsCol=collection(fs,'lists',LIST,'groups'),tripRef=doc(fs,'lists',LIST,'meta','trip');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const say=t=>{$('status').textContent=t};
 const fail=()=>say('Değişiklik kaydedilemedi. İnternet bağlantını kontrol et.');
 let items=[],groups=[],trip=null,loaded=false;
 
 /* ---- Sekmeler ---- */
-const TABS=['ucus','jalila','eray'];
+const TABS=['ucus','jalila','eray','hava'];
 let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'jalila';
 function showTab(t){tab=t;for(const x of TABS){$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)}if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -276,11 +302,14 @@ function renderTrip(){
   else{const dm=depMs(),am=arrMs();
     v.innerHTML=`<dl class="kv"><dt>Uçuş</dt><dd>${esc(trip.no||'–')} · ${esc(trip.from)} → ${esc(trip.to)}</dd><dt>Kalkış</dt><dd>${dm?esc(day(dm,F()[3])+', '+hm(dm,F()[3]))+' <span class="small">Berlin</span>':'Saat bekleniyor'}</dd><dt>İniş</dt><dd>${am?esc(day(am,T()[3])+', '+hm(am,T()[3]))+' <span class="small">Türkiye</span>':'Saat bekleniyor'}</dd></dl>
     ${dm?`<div class="two"><div><div class="small">Kalkışa</div><div class="big" id="cdDep">–</div></div><div><div class="small">İnişe</div><div class="big" id="cdArr">–</div></div></div>`:''}
-    <div class="btns">${dm?'<button class="btn" id="f_ics">Takvime hatırlatıcı ekle</button>':''}<button class="btn g" id="f_edit">Düzenle</button></div>
+    <div class="btns">${trip.no?`<a class="btn" href="https://www.flightradar24.com/data/flights/${encodeURIComponent(trip.no.replace(/\s+/g,'').toLowerCase())}" target="_blank" rel="noopener">Canlı takip (Flightradar)</a>`:''}${dm?'<button class="btn g" id="f_ics">Takvime hatırlatıcı ekle</button>':''}<button class="btn g" id="f_edit">Düzenle</button></div>
     ${dm?'<p class="small">Takvim 1 gün ve 3 saat önce “Check-in yaptın mı? Her şey hazır mı?” diye hatırlatır.</p>':''}`}
   $('f_edit').onclick=openForm;const ic=$('f_ics');if(ic)ic.onclick=ics;
   const ci=$('ciBtn');ci.classList.toggle('on',!!trip?.checkin);ci.setAttribute('aria-pressed',!!trip?.checkin);ci.querySelector('.box').innerHTML=TICK;
-  const dm=depMs();$('ciNote').textContent=trip?.checkin?'Tamam, check-in yapıldı.':dm?`Check-in genelde ${day(dm-864e5,F()[3])} ${hm(dm-864e5,F()[3])} civarı açılır`:'Genelde kalkıştan 24 saat önce açılır';
+  const dm=depMs(),pc=/^PC/i.test((trip?.no||'').replace(/\s+/g,''));
+  $('ciNote').textContent=trip?.checkin?'Tamam, check-in yapıldı.':pc?(dm?`Pegasus: 7 gün önce açılır, ${day(dm-36e5,F()[3])} ${hm(dm-36e5,F()[3])}'de (60 dk önce) kapanır`:'Pegasus: 7 gün önce açılır, 60 dk önce kapanır'):dm?`Genelde ${day(dm-864e5,F()[3])} ${hm(dm-864e5,F()[3])} civarı açılır`:'Genelde kalkıştan 24 saat önce açılır';
+  $('ciLinks').innerHTML=trip?.no?(pc?'<a class="btn" href="https://www.flypgs.com/check-in" target="_blank" rel="noopener">Pegasus online check-in</a>':`<a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(trip.no+' online check-in')}" target="_blank" rel="noopener">Online check-in sayfasını bul</a>`):'';
+  loadWx();
   renderTrans();tickClock();
 }
 function openForm(){$('f_no').value=trip?.no||'';$('f_date').value=trip?.date||'';$('f_from').value=trip?.from||'BER';$('f_to').value=trip?.to||'IST';$('f_dep').value=(trip?.dep||'').slice(11,16);$('f_arr').value=(trip?.arr||'').slice(11,16);$('flightForm').hidden=false;$('flightView').hidden=true}
@@ -302,6 +331,37 @@ function ics(){
   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Kalkışa 3 saat kaldı. Pasaport, oturum kartı, SIM kart tamam mı?','TRIGGER:-PT3H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='kalkis-ucus.ics';document.body.appendChild(a);a.click();a.remove();
 }
+
+
+/* ---- Hava durumu ---- */
+const GEO={Berlin:[52.52,13.405],Hamburg:[53.55,9.99],Frankfurt:[50.11,8.68],'Münih':[48.14,11.58],'Düsseldorf':[51.23,6.78],'İstanbul':[41.01,28.98],Ankara:[39.93,32.86],'İzmir':[38.42,27.14],Antalya:[36.9,30.7],Dalaman:[36.77,28.8],Bodrum:[37.03,27.43],Trabzon:[41.0,39.72],Adana:[37.0,35.32],Gaziantep:[37.07,37.38],Konya:[37.87,32.48],Kayseri:[38.72,35.48]};
+function kind(c){return c===0||c===1?'sun':c===2?'part':c===3?'cloud':c===45||c===48?'fog':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':'cloud'}
+const WXC={sun:['#ffcf5a','#ff8a3d','#3b1d00','Güneşli'],part:['#7cc0ff','#ffd27a','#10223a','Parçalı bulutlu'],cloud:['#a7b6c8','#d5dde7','#18202b','Bulutlu'],fog:['#c3cad3','#e6e9ee','#1d232b','Sisli'],rain:['#3d7be0','#1b3f8f','#ffffff','Yağmurlu'],snow:['#dff0ff','#9cc3ee','#10223a','Karlı'],storm:['#5b4b8a','#1f1b33','#ffffff','Fırtınalı']};
+function ico(k){const sun='<circle cx="32" cy="30" r="12" fill="#ffe17a" stroke="#fff" stroke-width="2"/>'+[0,45,90,135,180,225,270,315].map(a=>`<line x1="32" y1="9" x2="32" y2="3" stroke="#fff4c2" stroke-width="4" stroke-linecap="round" transform="rotate(${a} 32 30)"/>`).join('');
+  const cloud=(x,y,c)=>`<path d="M${x+10} ${y+22}h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3 9 9 0 0 0-1 23z" fill="${c}"/>`;
+  if(k==='sun')return `<svg viewBox="0 0 64 64">${sun}</svg>`;
+  if(k==='part')return `<svg viewBox="0 0 64 64"><g transform="translate(-6 -6) scale(.9)">${sun}</g>${cloud(8,28,'#ffffff')}</svg>`;
+  if(k==='rain')return `<svg viewBox="0 0 64 64">${cloud(6,10,'#e8f0ff')}${[18,30,42].map(x=>`<path d="M${x} 40l-4 10" stroke="#a9d1ff" stroke-width="4" stroke-linecap="round"/>`).join('')}</svg>`;
+  if(k==='snow')return `<svg viewBox="0 0 64 64">${cloud(6,10,'#ffffff')}${[18,32,46].map(x=>`<circle cx="${x}" cy="46" r="3.5" fill="#ffffff" stroke="#9cc3ee"/>`).join('')}</svg>`;
+  if(k==='storm')return `<svg viewBox="0 0 64 64">${cloud(6,8,'#cfc8e8')}<path d="M34 34l-8 12h7l-4 12 12-16h-7l5-8z" fill="#ffd24a"/></svg>`;
+  if(k==='fog')return `<svg viewBox="0 0 64 64">${cloud(6,8,'#f3f5f8')}${[40,48,56].map(y=>`<line x1="12" y1="${y}" x2="52" y2="${y}" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>`).join('')}</svg>`;
+  return `<svg viewBox="0 0 64 64">${cloud(4,14,'#ffffff')}${cloud(14,6,'#eef2f7')}</svg>`}
+let wxKey='',wxData={};
+async function loadWx(){
+  const cities=[F()[0],T()[0]],key=cities.join('|');if(key===wxKey)return;wxKey=key;
+  try{await Promise.all(cities.map(async c=>{if(wxData[c])return;const [la,lo]=GEO[c];
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`);
+    if(!r.ok)throw 0;wxData[c]=await r.json()}));renderWx(cities)}
+  catch(e){wxKey='';$('wx').innerHTML='<p class="small">Hava durumu şu an alınamadı. Sonra tekrar dene.</p>'}
+}
+function renderWx(cities){
+  const fly=trip?.date||'';
+  $('wx').innerHTML=cities.map((c,i)=>{const d=wxData[c];if(!d)return'';const k=kind(d.current.weather_code),C=WXC[k];
+    return `<div class="wx"><div class="wxh" style="background:linear-gradient(135deg,${C[0]},${C[1]});color:${C[2]}"><div><div class="lbl2">${i?'Varış':'Kalkış'} · ${esc(C[3])}</div><h2>${esc(c)}</h2><div class="now">${Math.round(d.current.temperature_2m)}°</div></div>${ico(k)}</div>
+    <div class="days">${d.daily.time.map((t,j)=>{const kk=kind(d.daily.weather_code[j]),CC=WXC[kk];const dn=j===0?'Bugün':new Intl.DateTimeFormat('tr-TR',{weekday:'short',day:'numeric',timeZone:'UTC'}).format(new Date(t+'T12:00:00Z'));
+      return `<div class="d${t===fly?' fly':''}" style="background:linear-gradient(160deg,${CC[0]},${CC[1]});color:${CC[2]}"><div class="dn">${esc(dn)}</div>${ico(kk)}<div class="tmax">${Math.round(d.daily.temperature_2m_max[j])}°</div><div class="tmin">${Math.round(d.daily.temperature_2m_min[j])}°</div><div class="pr">☂ ${d.daily.precipitation_probability_max[j]??0}%</div></div>`}).join('')}</div></div>`}).join('');
+}
+setInterval(()=>{wxKey='';wxData={};loadWx()},30*60*1000);
 
 /* ---- Ulaşım (adresler sadece bu cihazda) ---- */
 const LS='kalkis-ulasim2';let tr={j:'',jm:60,e:'',em:60};try{Object.assign(tr,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
